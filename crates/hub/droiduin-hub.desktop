@@ -1,8 +1,9 @@
+# Changed by the Andromeda project, 2026: see ANDROMEDA.md.
 [Desktop Entry]
 Type=Application
-Name=Droiduin Hub
+Name=Android apps
 GenericName=Android App Manager
-Comment=Manage Android apps and settings for Droiduin
+Comment=Install and manage Android apps
 Exec=droiduin-hub --install %f
 Icon=droiduin-hub
 Terminal=false

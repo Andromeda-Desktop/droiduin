@@ -1,5 +1,6 @@
-//! The Droiduin logos (`assets/`), embedded in the binary, in the variant that suits the
-//! current theme: dark artwork on a light theme, light artwork on a dark one.
+// Changed by the Andromeda project, 2026: see ANDROMEDA.md.
+//! This copy's own icon (`assets/icon.svg`), embedded in the binary. Droiduin's logos are the
+//! official Droiduin's and are not used here.
 //!
 //! Each is rasterized at exactly the device pixels it covers (its logical size times the
 //! window's scale factor) and cached per size. GPUI's own SVG images are rasterized from the
@@ -16,24 +17,15 @@ use gpui_component::ActiveTheme as _;
 
 #[derive(Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Logo {
-    /// Wordmark with the mascot on its right: the sidebar header.
+    /// The sidebar header.
     Horizontal,
-    /// Mascot above the wordmark: the About page.
+    /// The About page.
     Vertical,
-    /// The mascot alone: the sidebar header of a narrow window.
+    /// The sidebar header of a narrow window.
     Mascot,
 }
 
-fn svg(logo: Logo, dark: bool) -> &'static [u8] {
-    match (logo, dark) {
-        (Logo::Horizontal, false) => include_bytes!("../../../assets/full-logo-horizontal.svg"),
-        (Logo::Horizontal, true) => include_bytes!("../../../assets/full-logo-horizontal-dark.svg"),
-        (Logo::Vertical, false) => include_bytes!("../../../assets/full-logo-vertical.svg"),
-        (Logo::Vertical, true) => include_bytes!("../../../assets/full-logo-vertical-dark.svg"),
-        (Logo::Mascot, false) => include_bytes!("../../../assets/logo-mascot.svg"),
-        (Logo::Mascot, true) => include_bytes!("../../../assets/logo-mascot-dark.svg"),
-    }
-}
+const ICON: &[u8] = include_bytes!("../../../assets/icon.svg");
 
 /// A rasterized logo's key: variant, dark theme, device-pixel width and height.
 type Key = (Logo, bool, i32, i32);
@@ -54,7 +46,7 @@ pub fn logo(logo: Logo, logical: Size<Pixels>, window: &Window, cx: &App) -> Img
         cache
             .entry((logo, dark, w, h))
             .or_insert_with(|| {
-                rasterize(cx, svg(logo, dark), size(DevicePixels(w), DevicePixels(h)))
+                rasterize(cx, ICON, size(DevicePixels(w), DevicePixels(h)))
             })
             .clone()
     });

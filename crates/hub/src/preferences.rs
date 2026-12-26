@@ -1,3 +1,4 @@
+// Changed by the Andromeda project, 2026: see ANDROMEDA.md.
 //! The Appearance and Advanced pages: controls bound to the settings store through
 //! [`Prefs`]. Each control writes its key at once; "follow host" switches show what the
 //! desktop currently says. Advanced holds the default background activity
@@ -273,7 +274,7 @@ impl Render for AppearancePage {
                     ),
             )
             .child(
-                ui::section("Droiduin Hub", "How this window looks.", cx).child(
+                ui::section("Android apps", "How this window looks.", cx).child(
                     Card::new().child(
                         Row::new("Use accent color")
                             .description(
