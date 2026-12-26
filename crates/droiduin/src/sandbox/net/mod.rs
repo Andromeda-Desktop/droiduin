@@ -1,3 +1,4 @@
+// Changed by the Andromeda project, 2026: see ANDROMEDA.md.
 //! What a sandboxed app sees of the network: `lo` and one `wlan0`, as a phone shows, never
 //! the host's links (their names, MAC addresses, bridges, VPNs, other machines on the ARP
 //! table), while its sockets stay the host's, so networking works as on the host.
@@ -124,7 +125,14 @@ pub(super) fn init(root: &Path, channel: OwnedFd) -> io::Result<()> {
     }
     let rtnl = socket(libc::AF_NETLINK, libc::SOCK_RAW, libc::NETLINK_ROUTE)?;
     let inet = socket(libc::AF_INET, libc::SOCK_DGRAM, 0)?;
-    let inet6 = socket(libc::AF_INET6, libc::SOCK_DGRAM, 0)?;
+    // Where the host has IPv6 off altogether, an app can make no IPv6 socket either, so none
+    // of its interface ioctls comes to this one: any socket of the namespace stands in.
+    let inet6 = match socket(libc::AF_INET6, libc::SOCK_DGRAM, 0) {
+        Err(e) if e.raw_os_error() == Some(libc::EAFNOSUPPORT) => {
+            socket(libc::AF_INET, libc::SOCK_DGRAM, 0)?
+        }
+        made => made?,
+    };
     let mut fds = vec![rtnl.as_fd(), inet.as_fd(), inet6.as_fd()];
     // The DNS resolver's way into the namespace; without it, apps use the host's servers.
     let inside = inside::spawn()
