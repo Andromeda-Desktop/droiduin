@@ -1,4 +1,7 @@
+<!-- Changed by the Andromeda project, 2026: see ANDROMEDA.md. -->
 # Security policy
+
+This is Andromeda's changed copy of [Droiduin](https://github.com/allenguarnes/droiduin). Report a problem in it here first; one that is in the original too, we pass on to its author privately.
 
 Droiduin is in early development. The app sandbox hasn't had an outside security review, so don't rely on it to contain apps you don't trust.
 
@@ -10,12 +13,12 @@ Security fixes go into the latest release only.
 
 Please report security problems privately, not in a public issue:
 
-1. Open the repository's **[Security](https://github.com/allenguarnes/droiduin/security)** tab.
+1. Open the repository's **[Security](https://github.com/Andromeda-Desktop/droiduin/security)** tab.
 2. Choose **Report a vulnerability** and describe the problem.
 
 Useful in a report: the Droiduin version (`droiduin --version`), your Linux distribution and desktop, what an app or a file can do that it shouldn't, and steps or a small test app that show it.
 
-Droiduin is a one-person project, so there is no promised response or fix time. Please allow a reasonable time for a fix before you publish the problem.
+There is no promised response or fix time. Please allow a reasonable time for a fix before you publish the problem.
 
 ## What counts
 
