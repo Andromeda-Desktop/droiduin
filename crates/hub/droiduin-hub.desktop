@@ -1,4 +1,3 @@
-# Changed by the Andromeda project, 2026: see ANDROMEDA.md.
 [Desktop Entry]
 Type=Application
 Name=Android apps
@@ -11,3 +10,4 @@ Categories=Settings;PackageManager;
 Keywords=Android;APK;APKM;XAPK;Apps;
 MimeType=application/vnd.android.package-archive;application/x-apkm;application/x-apks;application/x-xapk;
 StartupWMClass=droiduin-hub
+# Changed by the Andromeda project, 2026: see ANDROMEDA.md.
