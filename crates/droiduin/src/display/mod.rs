@@ -1308,8 +1308,10 @@ impl State {
             != (w.size.width_logical, w.size.height_logical);
         // Letterboxed windows set theirs in `answer`. With holes, only the backdrop changes.
         let region_changed = w.opaque && w.letterbox.is_none() && resized;
-        // A window that set its geometry keeps it right, decorated or no longer.
-        let framed = w.decor.as_ref().is_some_and(|d| d.drawn) || w.applied_geometry.is_some();
+        // Every toplevel sets its geometry, with Droiduin's bar or without: a surface that sets
+        // none has all it shows for one (xdg-shell), and a dialog's shadow, a subsurface past the
+        // window's edges, would make the window wider while it is up.
+        let framed = matches!(w.shell, window::Shell::Toplevel(_));
         w.size = size;
         if w.configured && notify {
             let event = Event::Configure {
