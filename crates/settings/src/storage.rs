@@ -1,3 +1,4 @@
+// Changed by the Andromeda project, 2026: see ANDROMEDA.md.
 //! Shared storage: Android's shared folders under `/sdcard` and the host folders they map
 //! to for apps whose storage permission is Allow.
 //!
@@ -125,7 +126,8 @@ impl UserDirs {
         UserDirs::parse(home, &text)
     }
 
-    fn parse(home: PathBuf, text: &str) -> UserDirs {
+    /// `$HOME`'s folders as the text of its `user-dirs.dirs` names them.
+    pub fn parse(home: PathBuf, text: &str) -> UserDirs {
         let mut entries = Vec::new();
         for line in text.lines() {
             let Some((key, value)) = line.trim().split_once('=') else {
@@ -142,6 +144,11 @@ impl UserDirs {
             entries.push((key.trim().to_owned(), path));
         }
         UserDirs { home, entries }
+    }
+
+    /// The user's home directory.
+    pub fn home(&self) -> &Path {
+        &self.home
     }
 
     /// The default host folder of `folder`, whether or not it exists.
