@@ -1,0 +1,43 @@
+diff --git a/android_icu4j/src/main/java/android/icu/impl/ICUBinary.java b/android_icu4j/src/main/java/android/icu/impl/ICUBinary.java
+index f5f0c6a..00f0f96 100644
+--- a/android_icu4j/src/main/java/android/icu/impl/ICUBinary.java
++++ b/android_icu4j/src/main/java/android/icu/impl/ICUBinary.java
+@@ -535,7 +535,29 @@ public final class ICUBinary {
+     }
+ 
+     @SuppressWarnings("resource")  // Closing a file closes its channel.
++    // Droiduin-changed: a thread's interrupt closes the channel it is mapping, and data that
++    // fails to load once is missing for the rest of the process. Android maps ICU's data before
++    // any app code runs; here the thread that first needs it does, which an app may interrupt.
+     private static ByteBuffer mapFile(File path) {
++        boolean interrupted = false;
++        try {
++            while (true) {
++                interrupted |= Thread.interrupted();
++                try {
++                    return mapFileOnce(path);
++                } catch (java.nio.channels.ClosedByInterruptException e) {
++                    // Interrupted while mapping: again, and tell the app after.
++                }
++            }
++        } finally {
++            if (interrupted) {
++                Thread.currentThread().interrupt();
++            }
++        }
++    }
++
++    private static ByteBuffer mapFileOnce(File path)
++            throws java.nio.channels.ClosedByInterruptException {
+         FileInputStream file;
+         try {
+             file = new FileInputStream(path);
+@@ -549,6 +571,8 @@ public final class ICUBinary {
+             return bytes;
+         } catch (FileNotFoundException ignored) {
+             System.err.println(ignored);
++        } catch (java.nio.channels.ClosedByInterruptException e) {
++            throw e;
+         } catch (IOException ignored) {
+             System.err.println(ignored);
+         }

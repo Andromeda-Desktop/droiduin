@@ -1,3 +1,4 @@
+// Changed by the Andromeda project, 2026: see ANDROMEDA.md.
 /*
  * Copyright (C) 2007 The Android Open Source Project
  *
@@ -26,7 +27,6 @@ import android.text.SpannedString;
 import java.text.SimpleDateFormat;
 import java.time.DayOfWeek;
 import java.time.Month;
-import java.time.chrono.IsoChronology;
 import java.time.format.DateTimeFormatterBuilder;
 import java.time.format.TextStyle;
 import java.util.Calendar;
@@ -66,155 +66,16 @@ public class DateFormat {
     }
 
     /**
-     * The best localized pattern for {@code skeleton} (fields in any order, as ICU accepts).
-     * Fields are put in the order the JDK's matcher wants; {@code L}/{@code c} count as
-     * {@code M}/{@code E}, {@code k}/{@code K} as {@code H}/{@code h}, and {@code a} is
-     * implied by {@code h}. As ICU, the matched pattern's year, month, weekday and day widths
-     * are then widened to the skeleton's.
+     * ICU's best localized pattern for {@code skeleton} (fields in any order), with Android's
+     * English space compatibility.
      */
-    // ponytail: JDK CLDR skeleton matching, not ICU's DateTimePatternGenerator: no distance
-    // ranking, unmatched fields appended with a space; port ICU's generator for exact parity.
     public static String getBestDateTimePattern(Locale locale, String skeleton) {
-        return getCompatibleEnglishPattern(locale, bestIcuPattern(locale, skeleton));
-    }
-
-    /**
-     * {@link #getBestDateTimePattern} as ICU's {@code DateTimePatternGenerator} returns it,
-     * without Android's English space compatibility (for {@code android.icu.text.DateFormat}).
-     * Never throws for a skeleton of valid pattern letters: numeric fields are matched at one
-     * letter and widened afterwards as ICU's {@code adjustFieldTypes} does, and fields the
-     * JDK's CLDR {@code availableFormats} lack are appended as ICU's append items do.
-     */
-    @droiduin.Internal
-    public static String bestIcuPattern(Locale locale, String skeleton) {
-        final String order = "GyQMwEdBhHjCmsvz";
-        final int[] counts = new int[order.length()];
-        for (int i = 0; i < skeleton.length(); i++) {
-            char c = skeleton.charAt(i);
-            if (!(c >= 'a' && c <= 'z') && !(c >= 'A' && c <= 'Z')) {
-                continue; // ICU ignores non-letters in a skeleton ("MMMM d" is "MMMMd")
-            }
-            switch (c) {
-                case 'L' -> c = 'M';
-                case 'c', 'e' -> c = 'E';
-                case 'k' -> c = 'H';
-                case 'K' -> c = 'h';
-                case 'u', 'Y', 'r', 'U' -> c = 'y';
-                case 'q' -> c = 'Q';
-                case 'Z', 'O', 'X', 'x', 'V' -> c = 'z';
-                // ponytail: fractions, day-of-year/week-in-month, Julian day and day periods
-                // other than a/b are dropped rather than matched; a comes with h.
-                case 'a', 'b', 'S', 'A', 'D', 'F', 'W', 'g' -> c = 0;
-                default -> { }
-            }
-            if (c == 0) {
-                continue;
-            }
-            final int at = order.indexOf(c);
-            if (at < 0) {
-                throw new IllegalArgumentException("Bad skeleton character '" + c + "' in "
-                        + skeleton);
-            }
-            counts[at]++;
-        }
-        final StringBuilder template = new StringBuilder();
-        for (int i = 0; i < counts.length; i++) {
-            // CLDR lists numeric fields at one letter (the JDK matches only listed skeletons,
-            // "hm" but not "hmm"); ICU keeps the matched hour, minute and second widths and
-            // widens the year, day and numeric month afterwards. Zones cap at 4, text at 5.
-            final char f = order.charAt(i);
-            final int n = counts[i];
-            final int max = "ydhHjCms".indexOf(f) >= 0 || (f == 'M' && n <= 2) ? 1
-                    : f == 'v' || f == 'z' ? 4 : f == 'w' ? n : 5;
-            template.repeat(f, Math.min(n, max));
-        }
-        return adjustFieldWidths(resolve(template.toString(), locale),
-                counts[order.indexOf('y')], counts[order.indexOf('M')],
-                counts[order.indexOf('E')], counts[order.indexOf('d')]);
-    }
-
-    /**
-     * The JDK's pattern for {@code template}, else (as ICU's generator appends fields its
-     * best match lacks) the pattern for the template without its last field, then that field.
-     */
-    private static String resolve(String template, Locale locale) {
-        try {
-            return localizedPattern(template, locale);
-        } catch (java.time.DateTimeException e) {
-            int last = template.length() - 1;
-            while (last > 0 && template.charAt(last - 1) == template.charAt(last)) {
-                last--;
-            }
-            final String field = template.substring(last);
-            if (last == 0) {
-                // A lone field CLDR doesn't list ("m", "Q"): the field itself.
-                return field.charAt(0) == 'j' || field.charAt(0) == 'C'
-                        ? resolve("j", locale) : field;
-            }
-            return resolve(template.substring(0, last), locale) + ' '
-                    + resolve(field, locale);
-        }
-    }
-
-    /** JDK skeleton matches by locale tag and template; filled under {@link #sPatterns}. */
-    private static final java.util.concurrent.ConcurrentHashMap<String, String> sPatterns =
-            new java.util.concurrent.ConcurrentHashMap<>();
-
-    /**
-     * The JDK's pattern for {@code template}, cached. The JDK's first skeleton lookup is not
-     * thread-safe (its LocaleResources publishes the skeleton table before the region map, so
-     * a concurrent caller sees a null map), so misses are computed one at a time.
-     */
-    private static String localizedPattern(String template, Locale locale) {
-        final String key = locale.toLanguageTag() + '|' + template;
-        String pattern = sPatterns.get(key);
-        if (pattern == null) {
-            synchronized (sPatterns) {
-                pattern = sPatterns.computeIfAbsent(key, k ->
-                        DateTimeFormatterBuilder.getLocalizedDateTimePattern(template,
-                                IsoChronology.INSTANCE, locale));
-            }
-        }
-        return pattern;
-    }
-
-    /**
-     * ICU's {@code DateTimePatternGenerator.adjustFieldTypes}: a year as wide as the
-     * skeleton's (but 2 stays 2), text months and weekdays widened to it, and a one-letter
-     * day or numeric month widened to a two-letter skeleton field.
-     */
-    private static String adjustFieldWidths(String pattern, int year, int month, int weekday,
-            int day) {
-        final StringBuilder out = new StringBuilder(pattern.length() + 4);
-        boolean quoted = false;
-        for (int i = 0; i < pattern.length(); ) {
-            final char c = pattern.charAt(i);
-            if (c == QUOTE) {
-                quoted = !quoted;
-            }
-            if (quoted || c == QUOTE || !((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z'))) {
-                out.append(c);
-                i++;
-                continue;
-            }
-            int n = 1;
-            while (i + n < pattern.length() && pattern.charAt(i + n) == c) {
-                n++;
-            }
-            i += n;
-            int want = n;
-            if (c == 'y' && (year > 2 && n != 2 || year == 2 && n == 1)) {
-                want = year;
-            } else if ((c == 'M' || c == 'L') && (n >= 3 ? month > n : month == 2 && n == 1)) {
-                want = month;
-            } else if ((c == 'E' || c == 'c') && weekday >= 4 && weekday > n) {
-                want = weekday;
-            } else if (c == 'd' && day == 2 && n == 1) {
-                want = 2;
-            }
-            out.repeat(c, want);
-        }
-        return out.toString();
+        return getCompatibleEnglishPattern(locale,
+                android.icu.text.DateTimePatternGenerator
+                        .getInstance(android.icu.util.ULocale.forLocale(locale))
+                        .getBestPattern(skeleton,
+                                android.icu.text.DateTimePatternGenerator.MATCH_NO_OPTIONS,
+                                true /* allowDuplicateFields */));
     }
 
     public static java.text.DateFormat getTimeFormat(Context context) {

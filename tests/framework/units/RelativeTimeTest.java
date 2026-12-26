@@ -1,3 +1,4 @@
+// Changed by the Andromeda project, 2026: see ANDROMEDA.md.
 import android.icu.text.DisplayContext;
 import android.icu.text.RelativeDateTimeFormatter;
 import android.icu.text.RelativeDateTimeFormatter.AbsoluteUnit;
@@ -48,7 +49,7 @@ public class RelativeTimeTest {
         check(RelativeDateTimeFormatter.getInstance(Locale.JAPAN)
                 .format(Direction.LAST, AbsoluteUnit.DAY), "昨日");
         check(RelativeDateTimeFormatter.getInstance(new Locale("sw"))
-                .format(Direction.NEXT, AbsoluteUnit.DAY), "tomorrow");
+                .format(Direction.NEXT, AbsoluteUnit.DAY), "kesho");
 
         Locale.setDefault(Locale.US);
         TimeZone.setDefault(TimeZone.getTimeZone("UTC"));

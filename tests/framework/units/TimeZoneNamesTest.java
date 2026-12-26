@@ -1,3 +1,4 @@
+// Changed by the Andromeda project, 2026: see ANDROMEDA.md.
 import android.icu.text.TimeZoneNames;
 import android.icu.text.TimeZoneNames.NameType;
 import android.icu.util.ULocale;
@@ -39,8 +40,9 @@ public class TimeZoneNamesTest {
                         .getTimeZoneDisplayName("America/Sao_Paulo", NameType.SHORT_STANDARD) == null,
                 "no short name");
         check(en.getTimeZoneDisplayName("Not/AZone", NameType.LONG_STANDARD) == null
-                && en.getMetaZoneID(ny, now) == null && en.getAvailableMetaZoneIDs().isEmpty(),
-                "unknown zone, no metazones");
+                && "America_Eastern".equals(en.getMetaZoneID(ny, now))
+                && en.getAvailableMetaZoneIDs().contains("Nepal"),
+                "unknown zone, metazones");
         TimeZoneNames tzdb = TimeZoneNames.getTZDBInstance(ULocale.US);
         check("EST".equals(tzdb.getDisplayName(ny, NameType.SHORT_STANDARD, now))
                 && "EDT".equals(tzdb.getDisplayName(ny, NameType.SHORT_DAYLIGHT, now))

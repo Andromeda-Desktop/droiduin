@@ -1,3 +1,4 @@
+// Changed by the Andromeda project, 2026: see ANDROMEDA.md.
 //! `droiduin run <package|apk>`: start the JVM with framework.jar (and the shared libraries the
 //! app uses, `Manifest::library_jars`) as its class path,
 //! translate the app's dex in that VM if the cached jar is stale, and hand the launcher
@@ -1039,6 +1040,8 @@ pub(crate) fn app_vm(
         ),
         // Bundled fonts (framework/fonts/build.sh); without them text uses the system fonts.
         format!("-Ddroiduin.fonts={}", framework.join("fonts").display()),
+        // ICU's data, for android.icu (framework/icu/build.sh).
+        format!("-Ddroiduin.icu={}", framework.join("icu").display()),
         // http: URLs use droiduin.security.http.Handler, which honors the app's cleartext
         // traffic policy; the JDK loads it at the first http: URL (see export_jdk_internals).
         "-Djava.protocol.handler.pkgs=droiduin.security".to_owned(),
