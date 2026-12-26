@@ -1,3 +1,4 @@
+// Changed by the Andromeda project, 2026: see ANDROMEDA.md.
 //! Window shape policy: which [`Lock`] an app's toplevel gets (from the app's size mode and
 //! the shown activity's manifest [`Shape`]), the size it opens at, and how a locked window
 //! answers configures ([`fit`]).
@@ -309,6 +310,30 @@ pub(super) fn resolve(policy: Policy, shape: Option<Shape>) -> Lock {
             Lock::Auto(r.turned(o), limits)
         }
     }
+}
+
+/// The content size a configure's window size proposes, given the content's `current` size and
+/// the title bar's height `before` and `after` it; `None` leaves it to the client. A side the
+/// compositor leaves out is the current one.
+///
+/// Where the bar comes or goes and the size is only the one the window had with the other (and
+/// nothing holds it), the window follows the bar and the content keeps its size: a compositor
+/// that first says it decorates and then lets us would else take a bar off it at each launch.
+pub(super) fn content_size(
+    window: (Option<u32>, Option<u32>),
+    current: (u32, u32),
+    (before, after): (u32, u32),
+    held: bool,
+) -> Option<(u32, u32)> {
+    if window == (None, None) {
+        return None;
+    }
+    let width = window.0.unwrap_or(current.0);
+    let height = window.1.unwrap_or(current.1 + after);
+    if !held && before != after && (width, height) == (current.0, current.1 + before) {
+        return None;
+    }
+    Some((width, height.saturating_sub(after).max(1)))
 }
 
 /// The size in dp a window opens at: its locked size, else its remembered size (when the
@@ -661,6 +686,25 @@ mod tests {
     }
 
     use Orientation::{Any, Landscape, Portrait};
+
+    #[test]
+    fn the_title_bar_takes_no_height_from_the_content() {
+        let size = |w, h, bars, held| content_size((Some(w), Some(h)), (450, 800), bars, held);
+        // The window's own size, repeated as the bar comes, goes, or stays.
+        assert_eq!(size(450, 800, (0, 40), false), None);
+        assert_eq!(size(450, 840, (40, 0), false), None);
+        assert_eq!(size(450, 840, (40, 40), false), Some((450, 800)));
+        // A size of the compositor's: the bar is in it.
+        assert_eq!(size(450, 800, (0, 40), true), Some((450, 760)));
+        assert_eq!(size(600, 800, (0, 40), false), Some((600, 760)));
+        assert_eq!(size(450, 800, (40, 40), false), Some((450, 760)));
+        // Its choice left to the client, whole or by a side.
+        assert_eq!(content_size((None, None), (450, 800), (0, 40), false), None);
+        assert_eq!(
+            content_size((Some(500), None), (450, 800), (40, 40), false),
+            Some((500, 800))
+        );
+    }
 
     #[test]
     fn auto_follows_the_manifest() {
