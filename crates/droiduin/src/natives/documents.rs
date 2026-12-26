@@ -1,3 +1,4 @@
+// Changed by the Andromeda project, 2026: see ANDROMEDA.md.
 //! Natives of `droiduin.app.HostDocuments`: the desktop's file chooser for Android's document
 //! picker, and the files and folders the app keeps (`settings::DocumentGrant`).
 //!
@@ -165,14 +166,13 @@ extern "system" fn pick(
 /// Where the chooser opens for an app outside the sandbox, which checked `initial` itself.
 fn start_folder(kind: file_chooser::Kind, mime_types: &[String], initial: &str) -> Option<PathBuf> {
     let package = live_settings::package()?;
-    let prefix = prefix::Prefix::from_env().ok()?;
     live_settings::with(|s| {
         file_chooser::start_folder(
             kind,
             mime_types,
             Some(Path::new(initial)).filter(|p| p.is_absolute()),
             s.permissions.documents(package),
-            &sandbox::shared_storage(&prefix.root, package, &s.permissions),
+            &sandbox::chooser_storage(&s.permissions),
         )
     })?
 }
