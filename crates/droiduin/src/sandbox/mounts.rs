@@ -1,3 +1,4 @@
+// Changed by the Andromeda project, 2026: see ANDROMEDA.md.
 //! Namespaces and mounts: everything that changes what the app process sees of the file
 //! system. [`View`] describes it; [`build`] assembles it under a tmpfs root in the current
 //! mount namespace, [`pivot`] makes it the root, [`lock`] seals it.
@@ -1050,6 +1051,42 @@ pub(super) fn lock() -> io::Result<()> {
     unshare_user(libc::CLONE_NEWNS)
 }
 
+/// Keeps the calling thread on the processor it runs on until dropped, when it may run again
+/// where it could before. Does nothing where the kernel won't say or set where it runs (more
+/// processors than a `cpu_set_t` names): the caller goes on as it would have.
+struct OneCpu(Option<libc::cpu_set_t>);
+
+impl OneCpu {
+    fn pin() -> OneCpu {
+        const SIZE: usize = size_of::<libc::cpu_set_t>();
+        // SAFETY: `cpu_set_t` is a plain bit array, which all zeroes leave empty.
+        let (mut before, mut one): (libc::cpu_set_t, libc::cpu_set_t) =
+            unsafe { (std::mem::zeroed(), std::mem::zeroed()) };
+        // SAFETY: sched_getcpu(3), and sched_getaffinity(2) into a set of the size it is given.
+        let (cpu, got) =
+            unsafe { (libc::sched_getcpu(), libc::sched_getaffinity(0, SIZE, &mut before)) };
+        let cpu = usize::try_from(cpu).ok().filter(|cpu| *cpu < 8 * SIZE);
+        let (Some(cpu), 0) = (cpu, got) else {
+            return OneCpu(None);
+        };
+        // SAFETY: a processor the set has room for, then sched_setaffinity(2) with that set.
+        let set = unsafe {
+            libc::CPU_SET(cpu, &mut one);
+            libc::sched_setaffinity(0, SIZE, &one)
+        };
+        OneCpu((set == 0).then_some(before))
+    }
+}
+
+impl Drop for OneCpu {
+    fn drop(&mut self) {
+        if let Some(before) = &self.0 {
+            // SAFETY: sched_setaffinity(2) with a set of the size it is given.
+            unsafe { libc::sched_setaffinity(0, size_of::<libc::cpu_set_t>(), before) };
+        }
+    }
+}
+
 /// Moves the process out of the view's mount namespace while the view stays its root (see
 /// the module docs). Single-threaded callers that hold `CAP_SYS_ADMIN` and `CAP_SYS_CHROOT`
 /// over the current mount namespace only; the working directory is then `/`.
@@ -1058,14 +1095,22 @@ pub(super) fn lock() -> io::Result<()> {
 /// the file of a new copy of the view (which keeps that copy alive, and receiving what is
 /// bound into the view later, for as long as a process is in the emptied one). The copy must
 /// be the younger of the two: a mount namespace takes only the files of namespaces made
-/// after it (mount_namespaces(7)).
+/// after it (mount_namespaces(7)). Since Linux 6.18 "after" goes by a number each processor
+/// hands out from a range of its own, so a copy made on another processor can count as the
+/// older one: both are made here, on one processor ([`OneCpu`]).
 pub(super) fn leave_table() -> io::Result<()> {
     let namespace = || fs::File::open("/proc/self/ns/mnt");
+    let copy = || {
+        // SAFETY: unshare(2) of the mount namespace; single-threaded.
+        check(unsafe { libc::unshare(libc::CLONE_NEWNS) }, || {
+            "unshare".into()
+        })
+    };
+    let one_cpu = OneCpu::pin();
+    copy()?;
     let emptied = namespace()?;
-    // SAFETY: unshare(2) of the mount namespace; single-threaded.
-    check(unsafe { libc::unshare(libc::CLONE_NEWNS) }, || {
-        "unshare".into()
-    })?;
+    copy()?;
+    drop(one_cpu);
     let (view, root) = (namespace()?, fs::File::open("/")?);
     // SAFETY: setns(2) with a descriptor of a mount namespace, open for the call.
     check(
@@ -1099,6 +1144,28 @@ mod tests {
             .unwrap();
         assert!(out.status.success() && out.stderr.is_empty(), "{out:?}");
         String::from_utf8(out.stdout).unwrap()
+    }
+
+    /// The thread stays on one processor while pinned, and is as free as before after.
+    #[test]
+    fn one_cpu_holds_and_lets_go() {
+        let allowed = || {
+            // SAFETY: an empty set, then sched_getaffinity(2) into it.
+            unsafe {
+                let mut set: libc::cpu_set_t = std::mem::zeroed();
+                let size = size_of::<libc::cpu_set_t>();
+                assert_eq!(libc::sched_getaffinity(0, size, &mut set), 0);
+                (0..8 * size)
+                    .filter(|cpu| libc::CPU_ISSET(*cpu, &set))
+                    .collect::<Vec<_>>()
+            }
+        };
+        let before = allowed();
+        let pinned = OneCpu::pin();
+        assert_eq!(allowed().len(), 1);
+        assert!(before.contains(&allowed()[0]));
+        drop(pinned);
+        assert_eq!(allowed(), before);
     }
 
     #[test]
