@@ -18,7 +18,7 @@ cd "$(dirname "$0")/.."
 
 opt=/opt/droiduin-build
 export JAVA_HOME=${JAVA_HOME:-$opt/jdk}
-export ANDROID_HOME=${ANDROID_HOME:-$opt/android-sdk}
+AAPT2=${AAPT2:-$opt/aapt2/aapt2}
 export RUSTUP_HOME=${RUSTUP_HOME:-$opt/rustup} CARGO_HOME=${CARGO_HOME:-$opt/cargo}
 export PATH="$JAVA_HOME/bin:$CARGO_HOME/bin:$PATH"
 die() { echo "packaging/build.sh: $*" >&2; exit 1; }
@@ -59,7 +59,7 @@ strip --strip-debug "$lib"/bin/*
 
 # 2. Framework, system resources, fonts (they download AOSP sources into target/).
 sh framework/build.sh
-AAPT2="$ANDROID_HOME/build-tools/$BUILD_TOOLS/aapt2" sh framework/res/build.sh
+AAPT2="$AAPT2" sh framework/res/build.sh
 sh framework/fonts/build.sh
 [ -f target/framework/fonts/hyphen-data/hyph-en-us.hyb ] ||
     die "fonts: no hyphenation patterns (python3 missing?)"

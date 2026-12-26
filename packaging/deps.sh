@@ -1,7 +1,8 @@
 #!/bin/sh
+# Changed by the Andromeda project, 2026: see ANDROMEDA.md.
 # Installs what a release build needs into a fresh ubuntu:24.04 container (run as root):
-# Ubuntu's build packages, Rust (rustup), Eclipse Temurin JDK 25 and the Android SDK
-# build-tools (aapt2), all at the versions packaging/versions.sh pins. Downloads are
+# Ubuntu's build packages, Rust (rustup), Eclipse Temurin JDK 25 and Android's
+# aapt2, all at the versions packaging/versions.sh pins. Downloads are
 # checked against their pinned SHA-256 and kept in $PKG_CACHE (default /var/cache/droiduin-pkg)
 # for the next run. Tools go to /opt/droiduin-build; packaging/build.sh finds them there.
 #   packaging/deps.sh
@@ -64,16 +65,12 @@ if [ ! -x "$opt/jdk/bin/javac" ]; then
     tar -xzf "$cache/temurin.tar.gz" -C "$opt/jdk" --strip-components 1
 fi
 
-# aapt2 through the SDK's sdkmanager.
-if [ ! -x "$opt/android-sdk/build-tools/$BUILD_TOOLS/aapt2" ]; then
-    fetch "$CMDLINE_TOOLS_URL" "$CMDLINE_TOOLS_SHA256" cmdline-tools.zip
-    rm -rf "$opt/android-sdk/cmdline-tools"
-    mkdir -p "$opt/android-sdk/cmdline-tools"
-    unzip -q "$cache/cmdline-tools.zip" -d "$opt/android-sdk/cmdline-tools"
-    mv "$opt/android-sdk/cmdline-tools/cmdline-tools" "$opt/android-sdk/cmdline-tools/latest"
-    sdkmanager="$opt/android-sdk/cmdline-tools/latest/bin/sdkmanager"
-    yes | JAVA_HOME="$opt/jdk" "$sdkmanager" --sdk_root="$opt/android-sdk" --licenses > /dev/null
-    JAVA_HOME="$opt/jdk" "$sdkmanager" --sdk_root="$opt/android-sdk" "build-tools;$BUILD_TOOLS" > /dev/null
+# aapt2, on its own (the Android SDK it is also part of asks for licenses to be accepted).
+if [ ! -x "$opt/aapt2/aapt2" ]; then
+    fetch "$AAPT2_URL" "$AAPT2_SHA256" aapt2.jar
+    rm -rf "$opt/aapt2" && mkdir "$opt/aapt2"
+    unzip -q "$cache/aapt2.jar" aapt2 NOTICE -d "$opt/aapt2"
+    chmod +x "$opt/aapt2/aapt2"
 fi
 
 # Rust, the pinned toolchain only.
