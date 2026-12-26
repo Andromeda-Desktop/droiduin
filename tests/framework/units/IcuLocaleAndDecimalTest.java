@@ -1,3 +1,4 @@
+// Changed by the Andromeda project, 2026: see ANDROMEDA.md.
 import android.icu.text.DecimalFormat;
 import android.icu.text.DecimalFormatSymbols;
 import android.icu.util.ULocale;
@@ -31,8 +32,6 @@ public class IcuLocaleAndDecimalTest {
         check(fb[0], "en_US -> en is a fallback");
         eq(null, ULocale.acceptLanguage(new ULocale[] {ULocale.JAPANESE}, avail, fb), "no match");
         eq(null, ULocale.acceptLanguage(new ULocale[0], avail, fb), "empty desired");
-        eq(null, ULocale.acceptLanguage((ULocale[]) null, avail, null), "null desired");
-        eq(null, ULocale.acceptLanguage(new ULocale[] {en}, null, fb), "null available");
         // The earlier desired locale wins over a later exact one.
         eq(en, ULocale.acceptLanguage(new ULocale[] {ULocale.UK, fr}, avail, fb), "order");
 
@@ -45,7 +44,6 @@ public class IcuLocaleAndDecimalTest {
         eq(null, ULocale.acceptLanguage("en;q=2", avail, fb), "bad q");
         eq(null, ULocale.acceptLanguage("en;q=x", avail, fb), "malformed q");
         eq(null, ULocale.acceptLanguage("", avail, fb), "empty header");
-        eq(null, ULocale.acceptLanguage((String) null, avail, fb), "null header");
         eq(ULocale.FRANCE, ULocale.acceptLanguage("fr-FR", (boolean[]) null), "available, string");
         eq(ULocale.GERMANY, ULocale.acceptLanguage(new ULocale[] {ULocale.GERMANY}, fb),
                 "available, array");

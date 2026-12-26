@@ -1,3 +1,4 @@
+// Changed by the Andromeda project, 2026: see ANDROMEDA.md.
 //! `droiduin setup`: installs Droiduin itself into the prefix (a source install: `install.sh`
 //! runs it), then sets the prefix up for it ([`set_up_user`]). A release package's binary
 //! (`prefix::system_install`) has its files in the system already: its setup does only the
@@ -124,6 +125,10 @@ pub fn run(args: &[String]) -> Result<()> {
     let priv_app = source.join("priv-app");
     if priv_app.is_dir() {
         installed.push(copy_dir(&priv_app, &framework.join("priv-app"))?);
+    }
+    let icu = source.join("icu");
+    if icu.is_dir() {
+        installed.push(copy_dir(&icu, &framework.join("icu"))?);
     }
     let fonts = source.join("fonts");
     if fonts.is_dir() {

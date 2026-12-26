@@ -1,3 +1,4 @@
+// Changed by the Andromeda project, 2026: see ANDROMEDA.md.
 package droiduin.app;
 
 import android.os.Binder;
@@ -538,6 +539,7 @@ public final class AppThread extends Binder {
                 // (persist.sys.timezone, which user.timezone answers here).
                 System.setProperty("user.timezone", data.readString());
                 java.util.TimeZone.setDefault(null);
+                android.icu.util.TimeZone.setICUDefault(null); // which keeps its own copy
                 return true;
             }
             case AmClient.SCHEDULE_EXIT -> {

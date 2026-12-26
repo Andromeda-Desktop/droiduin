@@ -1,3 +1,4 @@
+// Changed by the Andromeda project, 2026: see ANDROMEDA.md.
 import android.icu.lang.UCharacter;
 import android.icu.lang.UCharacterCategory;
 import android.icu.lang.UProperty;
@@ -28,7 +29,7 @@ public class UCharacterTest {
         check(UCharacter.hasBinaryProperty(0x1F600, UProperty.EMOJI), "emoji");
         check(UCharacter.hasBinaryProperty("😀", UProperty.EMOJI), "emoji string");
         check(!UCharacter.hasBinaryProperty("ab", UProperty.ALPHABETIC), "two code points");
-        check(!UCharacter.hasBinaryProperty(0x1F600, UProperty.RGI_EMOJI), "string property");
+        check(UCharacter.hasBinaryProperty("\uD83D\uDE00", UProperty.RGI_EMOJI), "string property");
         check(UCharacter.isLowerCase('a') && !UCharacter.isLowerCase(0xAA), "Ll only");
         check(UCharacter.isULowercase(0xAA), "Lowercase property");
         check(!UCharacter.isLegal(0xFFFF) && UCharacter.isLegal("a😀"), "legal");

@@ -1,4 +1,5 @@
 #!/bin/sh
+# Changed by the Andromeda project, 2026: see ANDROMEDA.md.
 # Builds target/framework/framework.jar: handwritten framework/src plus the
 # stubs apigen generates into framework/gen from the AOSP API files that
 # make up the public SDK (android.jar). Files are cached in target/aosp.
@@ -28,7 +29,6 @@ platform/frameworks/base core/api/current.txt
 platform/frameworks/base location/api/current.txt
 platform/frameworks/base nfc/api/current.txt
 platform/libcore api/current.txt
-platform/external/icu android_icu4j/api/public/current.txt
 platform/external/conscrypt api/public/current.txt
 platform/packages/modules/IPsec api/current.txt
 platform/packages/modules/AdServices adservices/framework/api/current.txt
@@ -71,14 +71,19 @@ for entry in $apis; do
     mv "$file.tmp" "$file"
 done
 
+# android.icu: Android's own, compiled from its sources (its API file is left out above).
+sh framework/icu/build.sh
+
 # shellcheck disable=SC2086 # one path per line, no spaces
 (IFS=$nl; cargo run -q -p apigen --release -- gen framework/src framework/gen $files)
 
 # Keep other build outputs here (framework-res.apk).
 rm -rf "$out/classes" "$out/framework.jar" && mkdir -p "$out/classes"
+cp -R "$out/icu-classes/." "$out/classes/"
+rm "$out/classes/.built"
 find framework/src framework/gen -name '*.java' > "$out/sources.txt"
 javac --release 21 -XDstringConcat=inline -encoding UTF-8 -implicit:none -Xmaxerrs 100000 \
-    -d "$out/classes" "@$out/sources.txt"
+    -cp "$out/icu-classes" -d "$out/classes" "@$out/sources.txt"
 # shellcheck disable=SC2086
 (IFS=$nl; cargo run -q -p apigen --release -- check framework/src "$out/classes" $files)
 # The http: handler that checks the cleartext traffic policy (droiduin.security.http.Handler)

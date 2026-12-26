@@ -1,3 +1,4 @@
+// Changed by the Andromeda project, 2026: see ANDROMEDA.md.
 import android.icu.text.DateTimePatternGenerator;
 import android.text.format.DateFormat;
 import java.util.Locale;
@@ -43,13 +44,13 @@ public class BestDateTimePatternTest {
         check(ja, "MMdd", "MM/dd");
         check(us, "yyMd", "M/d/yy");
         check(us, "MMMd", "MMM d");
-        check(us, "yMMMEd", "E, MMM d, y");
+        check(us, "yMMMEd", "EEE, MMM d, y");
         check(us, "Hmz", "HH:mm z");
         check(us, "m", "m");
         check(us, "hmma", "h:mm a");
         String[] skeletons = {"hmm", "hhmm", "Hmm", "jj", "jmm", "Cmm", "hmmss", "mmss", "dd",
             "MMdd", "MMMd", "MMMMd", "yMMMEd", "yMMMMEEEEdjmz", "GGGGy", "w", "Q", "yQQQ",
-            "MMMMW", "EEEEd", "Bhm", "hmv", "Hmz", "yyyyMMdd", "LLLL", "ccc", "s", "ms",
+            "EEEEd", "Bhm", "hmv", "Hmz", "yyyyMMdd", "LLLL", "ccc", "s", "ms",
             "kk:mm", "KKmm", "yMd", "EEEEMMMMdy", "Ehms", "MMMMddHHmm"};
         for (Locale l : new Locale[] {us, de, ja, Locale.FRANCE, Locale.forLanguageTag("ar-EG"),
                 Locale.forLanguageTag("zh-Hans-CN")}) {

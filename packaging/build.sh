@@ -1,4 +1,5 @@
 #!/bin/sh
+# Changed by the Andromeda project, 2026: see ANDROMEDA.md.
 # Builds a Droiduin release in an ubuntu:24.04 container (glibc 2.39, the oldest supported
 # base) after packaging/deps.sh: the Rust binaries, the Hub, the framework, its resources and
 # fonts, and a jlink'd Java runtime, staged once under /usr/lib/droiduin and packaged as
@@ -66,7 +67,7 @@ cp -R target/framework "$lib/system/framework"
 # Build leftovers: only what `droiduin setup` installs from target/framework ships.
 ( cd "$lib/system/framework" && find . -mindepth 1 -maxdepth 1 \
     ! -name '*.jar' ! -name framework-res.apk ! -name aot-base.classlist \
-    ! -name fonts ! -name priv-app -exec rm -rf {} + )
+    ! -name fonts ! -name icu ! -name priv-app -exec rm -rf {} + )
 # ARM translation's build scripts and sources (`droiduin component build arm64-bridge`).
 cp -R bridge "$lib/system/bridge"
 
