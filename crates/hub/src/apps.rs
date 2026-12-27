@@ -1,3 +1,4 @@
+// Changed by the Andromeda project, 2026: see ANDROMEDA.md.
 //! The Apps page: installed packages (icon, label, package, version) with a search box, a
 //! filter, an order and a list or grid view (`app_list`), and each app's own page: its permission answers, special access (Install other apps,
 //! Full access, see `sandbox`), its language (`language`), its theme (`preferences`), the web links it opens
@@ -315,7 +316,7 @@ impl AppsPage {
         self.reveal_access.set(false);
         self.access = settings::AccessLog::load(&settings::access_log_path(&self.prefix.root))
             .unwrap_or_default();
-        self.languages = crate::language::supported(&self.prefix.app_dir(package));
+        self.languages = settings::languages::supported(&self.prefix.app_dir(package));
         self.read_protection(package);
         self.read_unsandboxed();
         self.read_links(package);

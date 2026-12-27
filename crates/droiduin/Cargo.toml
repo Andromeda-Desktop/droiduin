@@ -1,3 +1,4 @@
+# Changed by the Andromeda project, 2026: see ANDROMEDA.md.
 [package]
 name = "droiduin"
 description = "Run Android apps natively on Linux/Wayland"
@@ -24,6 +25,8 @@ libsqlite3-sys = { version = "0.40.0", default-features = false, features = ["bu
 nanomp3 = { version = "0.2.0", default-features = false, features = ["std"] }
 pipewire = { version = "0.10.1", default-features = false, features = ["v0_3_50"] }
 gpu-driver = { version = "0.4.3", path = "../gpu-driver" }
+# Adding the extra parts without the hub (component.rs).
+parts = { version = "0.4.3", path = "../parts" }
 prefix = { version = "0.4.3", path = "../prefix" }
 # Private DNS (sandbox/net/dns/tls.rs): DNS over TLS, ring as ureq's; strict mode checks
 # certificates against the system's roots, as ureq's HTTPS does.

@@ -1,0 +1,22 @@
+[package]
+name = "parts"
+description = "The extra parts Droiduin can add: finding, downloading, checking and installing them"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[features]
+# http::serve, for the tests of what uses this crate.
+test-server = []
+
+[dependencies]
+# CEF's archive (.tar.bz2).
+crabz2 = { version = "0.7.0", default-features = false, features = ["std"] }
+prefix = { version = "0.4.3", path = "../prefix" }
+serde_json = { version = "1", default-features = false, features = ["std"] }
+sha1_smol = { version = "1.0.1", default-features = false, features = ["std"] }
+sha2 = { version = "0.10.9", default-features = false, features = ["std"] }
+speech = { version = "0.4.3", path = "../speech", default-features = false, features = ["voice-files"] }
+tar = { version = "0.4.46", default-features = false }
+ureq = { version = "3.5.2", default-features = false, features = ["rustls-no-provider", "_ring", "platform-verifier"] }

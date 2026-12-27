@@ -1,3 +1,4 @@
+// Changed by the Andromeda project, 2026: see ANDROMEDA.md.
 //! The installed packages as the activity manager sees them: `packages.list` (names and
 //! uids) and each package's component index and signers (`system::index`, written at
 //! install), read on first use and again whenever `packages.list` changes (every install
@@ -483,12 +484,12 @@ impl Packages {
                 // component: Android's signature-permission override reaches every binder to
                 // the target, and an uninstalled target is visible to everyone, having no
                 // index to hide.
-                let target_seen = |from: &str| self.get(target).is_none() || self.sees(from, target);
-                (!sees.is_some_and(|from| !target_seen(from)))
-                    .then(|| {
-                        let p = &self.all[o.package];
-                        (p, &p.index.components[o.component])
-                    })
+                let target_seen =
+                    |from: &str| self.get(target).is_none() || self.sees(from, target);
+                (!sees.is_some_and(|from| !target_seen(from))).then(|| {
+                    let p = &self.all[o.package];
+                    (p, &p.index.components[o.component])
+                })
             })
             .collect()
     }
@@ -624,7 +625,9 @@ impl Packages {
             }
             return user
                 .grant(&caller.name, group)
-                .or_else(|| group.unasked_grant(user.new_requests, target_sdk))
+                .or_else(|| {
+                    group.unasked_grant(user.new_requests_for(&caller.name, group), target_sdk)
+                })
                 .is_some_and(|g| match real || store.is_some() {
                     true => g == Grant::Allow,
                     false => g.is_granted(),
@@ -1152,7 +1155,10 @@ mod tests {
                 &[],
             ),
         ]);
-        assert_eq!(names(&p, &explicit(Some(ACTION))), ["a.overlay.test.Service"]);
+        assert_eq!(
+            names(&p, &explicit(Some(ACTION))),
+            ["a.overlay.test.Service"]
+        );
         let p = Packages::of(vec![
             overlay("a.overlay", 10_100, 0),
             target_own(),

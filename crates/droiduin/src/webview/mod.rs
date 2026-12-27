@@ -1,3 +1,4 @@
+// Changed by the Andromeda project, 2026: see ANDROMEDA.md.
 //! The app's side of `android.webkit.WebView`: one `droiduin-webview` helper process per app
 //! process (CEF runs there, never in this JVM), started on first use, and the connection to it
 //! (protocol: `webview::protocol`). `natives/webview.rs` is the Java face of this module.
@@ -87,7 +88,7 @@ pub fn installed_version() -> Option<String> {
 }
 
 /// `droiduin-webview` beside this binary.
-fn helper_binary() -> Option<PathBuf> {
+pub(crate) fn helper_binary() -> Option<PathBuf> {
     let exe = std::env::current_exe().ok()?;
     Some(exe.parent()?.join("droiduin-webview")).filter(|p| p.is_file())
 }

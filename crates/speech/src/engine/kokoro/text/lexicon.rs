@@ -1,3 +1,4 @@
+// Changed by the Andromeda project, 2026: see ANDROMEDA.md.
 //! The pronunciation dictionary: CMUdict (ARPAbet, BSD-2-Clause, downloaded with the
 //! component) and its conversion to Kokoro's phonemes, misaki's English phone set
 //! (`EN_PHONES.md` in hexgrad/misaki): stress marks right before the vowel, diphthongs as one
@@ -8,11 +9,7 @@
 
 use std::collections::HashMap;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) enum Accent {
-    American,
-    British,
-}
+pub(crate) use crate::kokoro::voices::Accent;
 
 /// Lowercase word to its ARPAbet pronunciation (`HH AH0 L OW1`).
 pub(crate) struct Lexicon {

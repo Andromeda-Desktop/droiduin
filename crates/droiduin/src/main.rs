@@ -1,3 +1,4 @@
+// Changed by the Andromeda project, 2026: see ANDROMEDA.md.
 //! droiduin: run Android apps natively on Linux/Wayland.
 
 /// `eprintln!` that writes each line with one `write` call. The std macro writes each piece of
@@ -75,6 +76,7 @@ mod rseq;
 mod run;
 mod sandbox;
 mod sensors;
+mod settings_cmd;
 mod setup;
 mod shortcuts;
 mod signers;
@@ -106,11 +108,14 @@ const USAGE: &str = "usage:
   droiduin accounts [list | remove <type> <name>]
   droiduin calendar|contacts|call-log <package>
   droiduin calendar|contacts|call-log move [--framework <dir>] <package> private|shared
+  droiduin clear-cache <package>
   droiduin clear-data <package>
+  droiduin component add|drop web|google|phone-only|voices
   droiduin component build arm64-bridge
   droiduin component list
   droiduin component install <name> <archive.tar.zst>
   droiduin component remove <name>
+  droiduin component update
   droiduin demo-window
   droiduin doctor [--fix] [--json]
   droiduin exec [--vm <libjvm.so>] [-J<vm-option>]... <main-class> [args...]
@@ -126,6 +131,7 @@ const USAGE: &str = "usage:
       [-J<vm-option>]... <package|app.apk>
       [--action <A>] [--data <uri|path>] [--type <mime>] [--component <class>]
       [--extra|--ei|--el|--ez <key>=<value>]... [--view <uri|path>] [--shortcut <id>]
+  droiduin settings [set [--app <package>] <key> <value> | reset [--app <package>]]
   droiduin setup [--framework <dir>]
   droiduin stop <package>
   droiduin translate [--classpath <framework.jar>] <input.apk|.jar|.dex> <output.jar>
@@ -156,6 +162,12 @@ component build arm64-bridge builds ARM translation's component on this computer
 minutes; it downloads pinned sources the first time) and installs it, as the hub's Components
 page does. It first checks for the programs the build needs (clang, LLVM's tools, make,
 Python 3, zstd, git, curl, patch) and names the packages that have the missing ones.
+
+component add downloads, checks and installs an extra part, as the hub's Components page does:
+the web engine for apps that show web pages, microG for apps that wait for Google, ARM
+translation for apps made only for phones (which it also turns on), or voices that read aloud
+in English. It prints a line per step. component drop takes one out again. component update
+looks for a newer web engine, at most once a day, and installs it.
 
 component list prints the installed components (name, a tab, active version, and any
 recorded packages; one per line). component install unpacks a component archive the user
@@ -218,6 +230,11 @@ Each of these flags is for this one install only, and never for an app's own ins
 
 The prefix is $DROIDUIN_ROOT (default ~/.droiduin); desktop entries and icons go to
 $XDG_DATA_HOME (default ~/.local/share).
+
+settings prints the installed apps, each one's choices, the choices for every app and the extra
+parts as JSON, for another program's settings page; settings set changes one, settings reset
+goes back to how it was at first. docs/settings-page.md lists them. clear-cache deletes what
+an app keeps only to be faster.
 
 setup installs this binary to <prefix>/bin and the framework (framework.jar,
 framework-res.apk, fonts/) to <prefix>/system/framework, which run and install use without
@@ -288,6 +305,7 @@ const SETS_UP: &[&str] = &[
     "accounts",
     "call-log",
     "calendar",
+    "clear-cache",
     "clear-data",
     "component",
     "contacts",
@@ -295,6 +313,7 @@ const SETS_UP: &[&str] = &[
     "list",
     "microg",
     "run",
+    "settings",
     "stop",
     "uninstall",
 ];
@@ -320,9 +339,13 @@ fn main() {
         Some("boot-completed") => broker::boot_completed(&args[1..]),
         // Internal: `install` and `aot-cache` run helpers through it.
         Some("confine") => sandbox::confine::run(&args[1..]),
+        Some("clear-cache") => settings_cmd::clear_cache(&args[1..]),
         Some("clear-data") => install::clear_data(&args[1..]),
         Some("component") => match args.get(1).map(String::as_str) {
             Some("list") => component::list(&args[2..]),
+            Some("add") => component::add(&args[2..]),
+            Some("drop") => component::drop_part(&args[2..]),
+            Some("update") => component::update(&args[2..]),
             Some("install") => component::install(&args[2..]),
             Some("remove") => component::remove(&args[2..]),
             _ => arm64_bridge::build::run(&args[1..]),
@@ -351,6 +374,7 @@ fn main() {
         Some("run") => run::run(&args[1..]),
         // Internal: `run` starts it for a sandboxed app.
         Some("sandbox-host") => sandbox::host_main(&args[1..]),
+        Some("settings") => settings_cmd::run(&args[1..]),
         Some("setup") => setup::run(&args[1..]),
         Some("stop") => stop::run(&args[1..]),
         // Internal: `consent` starts it for a permission prompt or the account chooser.

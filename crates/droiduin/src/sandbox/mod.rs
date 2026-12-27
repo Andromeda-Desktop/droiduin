@@ -462,7 +462,9 @@ pub(crate) fn shared_storage(
 /// user picks there, and the app gets the pick alone), and `Documents`, else the home
 /// directory, where nothing says more. Never the app's shared storage itself, which is a
 /// directory of the prefix the user has no files in.
-pub(crate) fn chooser_storage(permissions: &Permissions) -> (PathBuf, Vec<(&'static str, PathBuf)>) {
+pub(crate) fn chooser_storage(
+    permissions: &Permissions,
+) -> (PathBuf, Vec<(&'static str, PathBuf)>) {
     chooser_folders(&UserDirs::load(), permissions)
 }
 

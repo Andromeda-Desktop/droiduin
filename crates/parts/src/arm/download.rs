@@ -1,3 +1,4 @@
+// Changed by the Andromeda project, 2026: see ANDROMEDA.md.
 //! "Download": the ARM translation archive published with this release of Droiduin, as a
 //! file of its GitHub release ([`RELEASES`]). A release build carries the archive's
 //! SHA-256, size and file name ([`BUILT`]: `packaging/build.sh` makes the archive before it

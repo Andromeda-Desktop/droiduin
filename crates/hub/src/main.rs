@@ -1,3 +1,4 @@
+// Changed by the Andromeda project, 2026: see ANDROMEDA.md.
 //! droiduin-hub: a native window (GPUI + gpui-component) to manage installed Droiduin apps and
 //! the prefix's Android global settings. Pages: Apps (`apps`, with each app's permissions),
 //! Monitor (`monitor`: what the apps use now, sampled while it shows), Privacy (`privacy`:
@@ -45,7 +46,6 @@ mod components;
 mod device;
 mod diagnostics;
 mod documents;
-mod http;
 mod install_prompt;
 mod language;
 mod links;

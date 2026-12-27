@@ -1,3 +1,4 @@
+// Changed by the Andromeda project, 2026: see ANDROMEDA.md.
 //! Natives of `droiduin.app.Permissions`: the app's runtime permissions from the snapshot
 //! `crate::live_settings` keeps (the prefix's `permissions.toml`), its own answers written
 //! back (those it may store without the user), and the user's asked in Droiduin's dialog
@@ -227,8 +228,11 @@ extern "system" fn default_grant(
     group: JString,
     target_sdk: jint,
 ) -> jstring {
-    let n = live_settings::with(|s| s.permissions.new_requests).unwrap_or_default();
-    let answer = group_arg(&mut env, &group).and_then(|g| g.unasked_grant(n, target_sdk as u32));
+    let answer = group_arg(&mut env, &group).and_then(|g| {
+        let package = live_settings::package().unwrap_or_default();
+        let n = live_settings::with(|s| s.permissions.new_requests_for(package, g));
+        g.unasked_grant(n.unwrap_or_default(), target_sdk as u32)
+    });
     new_string(&mut env, answer.map(Grant::key))
 }
 

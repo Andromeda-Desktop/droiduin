@@ -1063,8 +1063,12 @@ impl OneCpu {
         let (mut before, mut one): (libc::cpu_set_t, libc::cpu_set_t) =
             unsafe { (std::mem::zeroed(), std::mem::zeroed()) };
         // SAFETY: sched_getcpu(3), and sched_getaffinity(2) into a set of the size it is given.
-        let (cpu, got) =
-            unsafe { (libc::sched_getcpu(), libc::sched_getaffinity(0, SIZE, &mut before)) };
+        let (cpu, got) = unsafe {
+            (
+                libc::sched_getcpu(),
+                libc::sched_getaffinity(0, SIZE, &mut before),
+            )
+        };
         let cpu = usize::try_from(cpu).ok().filter(|cpu| *cpu < 8 * SIZE);
         let (Some(cpu), 0) = (cpu, got) else {
             return OneCpu(None);

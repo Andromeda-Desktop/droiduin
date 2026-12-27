@@ -1,10 +1,18 @@
+// Changed by the Andromeda project, 2026: see ANDROMEDA.md.
 //! Kokoro's English voices and their style packs. A pack (`voices/<id>.bin`) is 510 style
 //! vectors of 256 little-endian floats; synthesis uses the row for the chunk's token count.
 
 use std::{fs, path::Path};
 
-use super::model::STYLE_DIM;
-use super::text::Accent;
+/// The numbers of one style vector (`engine::kokoro::model`'s input).
+pub(crate) const STYLE_DIM: usize = 256;
+
+/// The English a voice speaks.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Accent {
+    American,
+    British,
+}
 
 /// One voice: `af_heart` is American (`a`), female (`f`); `bm_george` British, male.
 pub(crate) struct Voice {

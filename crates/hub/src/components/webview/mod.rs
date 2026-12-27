@@ -1,3 +1,4 @@
+// Changed by the Andromeda project, 2026: see ANDROMEDA.md.
 //! The WebView component: the CEF (Chromium) build behind `android.webkit.WebView`, with
 //! Install / Update now / Roll back / Uninstall, an update notice, and automatic updates (on
 //! by default: WebView shows untrusted web content). When a version is installed, the hub
@@ -7,10 +8,8 @@
 //! Network and disk work runs on a thread; its progress comes back over a channel. Log lines
 //! start with `hub: components`.
 
-mod index;
-
-pub(super) use index::numbers;
-mod install;
+pub(super) use parts::web::index::numbers;
+use parts::web::{self, Job, News, install};
 
 use std::path::PathBuf;
 
@@ -25,16 +24,16 @@ use gpui_component::{
 };
 use prefix::{Prefix, components::Component};
 
-use self::{
-    index::Build,
-    install::{Progress, UpdateState},
-};
 use super::{
     ComponentsPage,
     card::{ComponentCard, Credit, Status},
     megabytes,
 };
 use crate::{paths, ui::Row};
+use web::{
+    index::Build,
+    install::{Progress, UpdateState},
+};
 
 /// The entry's key: `--page components:webview`.
 pub const KEY: &str = "webview";
@@ -56,15 +55,6 @@ enum Report {
     Progress(Progress),
     Found(Option<Build>),
     Done(Result<String, String>),
-}
-
-/// What a job does.
-#[derive(Clone, Copy, PartialEq)]
-enum Job {
-    /// Check the index; install if automatic updates are on.
-    Check,
-    /// Install (or update to) the newest build.
-    Install,
 }
 
 /// What a download installs, with its licenses.
@@ -116,45 +106,14 @@ impl WebView {
         let (tx, rx) = async_channel::unbounded::<Report>();
         let cef = w.cef.clone();
         let helper = w.helper.clone();
-        let mut state = w.state.clone();
         std::thread::spawn(move || {
-            let report = |r| _ = tx.send_blocking(r);
-            let result = (|| {
-                let url = index::url();
-                let api = install::helper_api_version(&helper)?;
-                let build = install::newest(&url, api)?;
-                state.checked = install::now();
-                state.latest = Some(build.version.clone());
-                let current = cef.current();
-                let newer = install::is_newer(&build, current.as_deref());
-                report(Report::Found(newer.then(|| build.clone())));
-                let wanted = match job {
-                    Job::Install => true,
-                    Job::Check => {
-                        newer
-                            && state.auto
-                            && current.is_some()
-                            && state.failed.as_deref() != Some(&build.version)
-                    }
-                };
-                if !wanted || !newer {
-                    _ = state.save(&cef);
-                    return Ok(match newer {
-                        true => format!("Version {} is available", build.version),
-                        false => "Up to date".to_owned(),
-                    });
-                }
-                eprintln!("hub: components: installing CEF {}", build.version);
-                let check = install::helper_check(&helper);
-                let installed =
-                    install::install(&cef, &build, &url, &check, &|p| report(Report::Progress(p)));
-                state.failed = installed.is_err().then(|| build.version.clone());
-                _ = state.save(&cef);
-                installed?;
-                report(Report::Found(None));
-                Ok(format!("Installed {}", build.version))
-            })();
-            report(Report::Done(result));
+            let result = web::update(&cef, &helper, job, &|news| {
+                _ = tx.send_blocking(match news {
+                    News::Progress(p) => Report::Progress(p),
+                    News::Found(build) => Report::Found(build),
+                });
+            });
+            _ = tx.send_blocking(Report::Done(result));
         });
         cx.spawn(async move |this, cx| {
             while let Ok(report) = rx.recv().await {
