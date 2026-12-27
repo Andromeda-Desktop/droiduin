@@ -340,9 +340,8 @@ pub(crate) fn host_art(
         .parse()
         .map_err(|_| io::Error::other("bad artwork generation"))?;
     let data_dir = prefix.data_dir(package);
-    let own = data_dir.canonicalize()?;
     let staged = data_dir.join(format!("cache/mpris/art-{generation}.png"));
-    let png = crate::pinned_shortcuts::own_png(&own, &staged)
+    let png = crate::pinned_shortcuts::own_png(&data_dir, &staged)
         .and_then(|png| crate::icons::reencode(&[png]))
         .and_then(|mut pngs| pngs.pop())
         .ok_or_else(|| io::Error::other("artwork is not a PNG of the app's own"))?;
