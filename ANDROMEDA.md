@@ -18,6 +18,9 @@ This repository is a changed copy of [Droiduin](https://github.com/allenguarnes/
 | A window keeps its size when its title bar appears | It lost the bar's height at every launch on Sway | `crates/droiduin/src/display/sizing.rs`, `mod.rs` |
 | The window states its size without Droiduin's title bar too | A dialog's shadow made the desktop's frame wider than the app | `crates/droiduin/src/display/mod.rs` |
 | How another window installs an app file, written down | Andromeda has one install window for every kind of file | [docs/install-window.md](docs/install-window.md) |
+| Another program's settings page can show and change every choice | Andromeda's Settings has the page for Android apps | `crates/droiduin/src/settings_cmd.rs`, [docs/settings-page.md](docs/settings-page.md) |
+| The extra parts are added without the Hub's window | The same page adds them; the Hub uses the same code | `crates/parts` (moved out of `crates/hub`), `crates/droiduin/src/component.rs` |
+| An app can keep its own window size choice, and be asked again | The page has both for one app | `crates/settings/src/permissions.rs` |
 | `aapt2` comes from Google's Maven repository (Apache-2.0) | No Android SDK license to accept for a build | `packaging/deps.sh` |
 | Our own icon and names on the app menu entry, window and packages | Droiduin's name and logo stay the original's | `assets/`, `crates/hub`, `packaging/` |
 

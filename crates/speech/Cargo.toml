@@ -1,3 +1,4 @@
+# Changed by the Andromeda project, 2026: see ANDROMEDA.md.
 [package]
 name = "speech"
 description = "droiduin-speech: the shared text-to-speech helper behind android.speech.tts, its engines and its protocol"
@@ -23,7 +24,9 @@ required-features = ["engines"]
 default = ["engines"]
 # The engines (speech::engine) and what they need, ONNX Runtime bindings among them: for the
 # helper binary and the hub. Clients that only talk the protocol (droiduin) leave it off.
-engines = ["dep:ort", "dep:sha2", "dep:zip"]
+engines = ["dep:ort", "voice-files"]
+# Installing Kokoro's files (speech::kokoro): downloads checked and unpacked.
+voice-files = ["dep:sha2", "dep:zip"]
 
 [dependencies]
 # Kokoro: ONNX Runtime loaded at run time from the downloaded component (no linking).

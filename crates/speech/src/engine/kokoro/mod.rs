@@ -1,3 +1,4 @@
+// Changed by the Andromeda project, 2026: see ANDROMEDA.md.
 //! Kokoro-82M (hexgrad, Apache-2.0): neural English voices, "Natural voices", run on the CPU
 //! through ONNX Runtime. Text goes through our own English front end (`text`), chunk by
 //! chunk; each chunk's audio goes to the sink as soon as it is ready. The model returns only
@@ -7,10 +8,11 @@
 //! The model (about 300 MB resident) and dictionary load at the first request, not when the
 //! engine is offered, and are let go when the helper's queue finds the engine idle.
 
-pub mod component;
 mod model;
 mod text;
-mod voices;
+
+pub use crate::kokoro::component;
+use crate::kokoro::voices;
 
 use std::{
     path::{Path, PathBuf},

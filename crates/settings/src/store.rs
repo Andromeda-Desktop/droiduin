@@ -1,3 +1,4 @@
+// Changed by the Andromeda project, 2026: see ANDROMEDA.md.
 //! The settings store, `data/system/settings.toml` under the prefix.
 //!
 //! One table per namespace, every value a string, as in Android's settings provider:
@@ -83,14 +84,14 @@ pub enum NightMode {
 
 impl NightMode {
     /// Its value in the files, `light` or `dark`.
-    pub(crate) fn key(self) -> &'static str {
+    pub fn key(self) -> &'static str {
         match self {
             NightMode::Light => "light",
             NightMode::Dark => "dark",
         }
     }
 
-    pub(crate) fn from_key(key: &str) -> Option<NightMode> {
+    pub fn from_key(key: &str) -> Option<NightMode> {
         [NightMode::Light, NightMode::Dark]
             .into_iter()
             .find(|m| m.key() == key)

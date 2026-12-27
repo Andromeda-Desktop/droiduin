@@ -1,3 +1,4 @@
+// Changed by the Andromeda project, 2026: see ANDROMEDA.md.
 //! The Privacy page: what new permission requests get, the custom location that apps allowed
 //! privately see instead of yours, the apps' recent accesses to real data (the access log, read
 //! again when it changes), and each permission with the apps that declare it, as one card per
@@ -52,20 +53,6 @@ const NEW_REQUESTS: [(NewRequests, &str); 3] = [
     ),
     (NewRequests::Ask, "Ask each time"),
     (NewRequests::Deny, "Don't allow without asking"),
-];
-
-/// City centers offered as the custom location.
-const PLACES: [(&str, f64, f64); 10] = [
-    ("Paris", 48.8566, 2.3522),
-    ("London", 51.5072, -0.1276),
-    ("Berlin", 52.5200, 13.4050),
-    ("New York", 40.7128, -74.0060),
-    ("San Francisco", 37.7749, -122.4194),
-    ("São Paulo", -23.5505, -46.6333),
-    ("Tokyo", 35.6812, 139.7671),
-    ("Singapore", 1.2903, 103.8520),
-    ("Manila", 14.5995, 120.9842),
-    ("Sydney", -33.8688, 151.2093),
 ];
 
 /// Google Play services (microG's GmsCore). Apps that ask it for location get what its own
@@ -638,30 +625,34 @@ impl Render for PrivacyPage {
                 .map_or(pkg.to_owned(), |p| p.label.clone())
         };
 
-        let presets = h_flex()
-            .gap_2()
-            .flex_wrap()
-            .children(PLACES.map(|(name, lat, lon)| {
-                Button::new(SharedString::from(format!("place-{name}")))
-                    .label(name)
-                    .small()
-                    .outline()
-                    .selected(place.name == name && place.latitude == lat && place.longitude == lon)
-                    .on_click(cx.listener(move |this, _, window, cx| {
-                        this.place_name
-                            .update(cx, |s, cx| s.set_value(name, window, cx));
-                        this.coordinates
-                            .update(cx, |s, cx| s.set_value(format!("{lat}, {lon}"), window, cx));
-                        this.set_place(
-                            Place {
-                                name: name.into(),
-                                latitude: lat,
-                                longitude: lon,
-                            },
-                            cx,
-                        );
-                    }))
-            }));
+        let presets =
+            h_flex()
+                .gap_2()
+                .flex_wrap()
+                .children(settings::PLACES.map(|(name, lat, lon)| {
+                    Button::new(SharedString::from(format!("place-{name}")))
+                        .label(name)
+                        .small()
+                        .outline()
+                        .selected(
+                            place.name == name && place.latitude == lat && place.longitude == lon,
+                        )
+                        .on_click(cx.listener(move |this, _, window, cx| {
+                            this.place_name
+                                .update(cx, |s, cx| s.set_value(name, window, cx));
+                            this.coordinates.update(cx, |s, cx| {
+                                s.set_value(format!("{lat}, {lon}"), window, cx)
+                            });
+                            this.set_place(
+                                Place {
+                                    name: name.into(),
+                                    latitude: lat,
+                                    longitude: lon,
+                                },
+                                cx,
+                            );
+                        }))
+                }));
         let typed = v_flex()
             .gap_2()
             .child(
@@ -867,17 +858,6 @@ mod tests {
         assert!(play_services_note(&perms, true, PLAY_SERVICES, loc, allow).is_none());
         perms.set_grant(PLAY_SERVICES, loc, allow);
         assert!(play_services_note(&perms, true, app, loc, allow).is_none());
-    }
-
-    #[test]
-    fn places_are_valid_coordinates() {
-        for (name, lat, lon) in PLACES {
-            assert_eq!(
-                settings::parse_coordinates(&format!("{lat},{lon}")),
-                Some((lat, lon)),
-                "{name}"
-            );
-        }
     }
 
     #[test]

@@ -1,3 +1,4 @@
+// Changed by the Andromeda project, 2026: see ANDROMEDA.md.
 //! The Google Play services component: microG's GmsCore and Companion, free replacements for
 //! Google's, installed as packages (`install`). Before the first download the entry explains
 //! in plain words what microG is and what turning it on tells Google, and asks to continue.
@@ -11,9 +12,7 @@
 //! Network, disk and `droiduin` work runs on a thread; its progress comes back over a
 //! channel. Log lines start with `hub: components`.
 
-mod install;
-
-pub use install::droiduin;
+use parts::google::install;
 
 use std::sync::{
     Arc,
@@ -32,13 +31,13 @@ use gpui_component::{
 };
 use prefix::{Prefix, components::Component};
 
-use self::install::{Progress, State};
 use super::{
     ComponentsPage, Event,
     card::{ComponentCard, Credit, Status},
     megabytes,
 };
-use crate::http;
+use install::{Progress, State};
+use parts::http;
 
 /// The entry's key: `--page components:microg`.
 pub const KEY: &str = "microg";
@@ -154,14 +153,14 @@ impl MicroG {
                         &cancel,
                         &mut |p| _ = tx.send_blocking(Report::Progress(p)),
                         &mut http::open,
-                        &mut install::droiduin,
+                        &mut droiduin,
                     )
                     .map(|()| format!("{NAME} installed"))
                 }
                 JobKind::Verify => install::verify(&prefix, &component)
                     .map(|()| "All files are intact".to_owned())
                     .map_err(|e| format!("{e}. Remove microG and download it again.")),
-                JobKind::Remove => install::uninstall(&prefix, &component, &mut install::droiduin)
+                JobKind::Remove => install::uninstall(&prefix, &component, &mut droiduin)
                     .map(|()| format!("{NAME} removed")),
             };
             _ = tx.send_blocking(Report::Done(result));
@@ -354,4 +353,23 @@ impl MicroG {
             .message(self.message.clone())
             .credits("Downloaded from microG's releases on GitHub.", &CREDITS)
     }
+}
+
+/// `parts`' [`install::Cli`] through the `droiduin` binary: its last output line is the error.
+pub fn droiduin(args: &[&str]) -> Result<(), String> {
+    eprintln!("hub: components: droiduin {}", args.join(" "));
+    let out = std::process::Command::new(crate::paths::droiduin())
+        .args(args)
+        .stdin(std::process::Stdio::null())
+        .output()
+        .map_err(|e| format!("droiduin: {e}"))?;
+    if out.status.success() {
+        return Ok(());
+    }
+    let text = String::from_utf8_lossy(&out.stderr);
+    let last = text.lines().rev().find(|l| !l.trim().is_empty());
+    Err(last.map_or_else(
+        || format!("droiduin {}: {}", args[0], out.status),
+        |l| l.trim_start_matches("droiduin: ").to_owned(),
+    ))
 }

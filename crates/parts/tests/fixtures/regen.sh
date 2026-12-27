@@ -1,6 +1,6 @@
 #!/bin/sh
 # Regenerates the fake CEF minimal distribution the component install tests extract
-# (crates/hub/src/components/install.rs): the layout of a real one in a few bytes.
+# (crates/parts/src/web/install.rs): the layout of a real one in a few bytes.
 set -eu
 cd "$(dirname "$0")"
 top=cef_binary_158.1.0+gtest+chromium-158.0.0.1_linux64_minimal

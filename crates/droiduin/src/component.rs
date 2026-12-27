@@ -1,3 +1,4 @@
+// Changed by the Andromeda project, 2026: see ANDROMEDA.md.
 //! `droiduin component list`, `droiduin component install <name> <archive.tar.zst>`, and
 //! `droiduin component remove <name>`: managing installed components from the command line,
 //! including archives the user downloaded where the hub has no download of its own (such as
@@ -7,6 +8,10 @@
 //! installs microG, and named in the component's `packages` file. `remove` uninstalls
 //! exactly the recorded packages that are still installed, then removes the component's
 //! versions.
+//!
+//! In Andromeda's copy also the extra parts by what they are for (`parts::Part`), without the
+//! hub: `component add <part>`, `component drop <part>` and `component update`, and what
+//! `droiduin settings` says about them ([`parts`]).
 
 use std::{fs, path::Path};
 
@@ -14,6 +19,10 @@ use prefix::{
     Prefix, microg,
     packages::{self, Package},
 };
+
+use ::parts::{Part, Programs, Step};
+use serde_json::{Value, json};
+use settings::Store;
 
 use crate::{Result, USAGE, install, manifest::Manifest};
 
@@ -130,6 +139,119 @@ fn apps_of(component: &prefix::components::Component, version: &str) -> Vec<std:
         .collect::<Vec<_>>();
     apks.sort();
     apks
+}
+
+/// The extra parts: which are here, and how much adding one downloads (bytes, where known).
+pub(crate) fn parts(prefix: &Prefix) -> Vec<Value> {
+    Part::ALL
+        .iter()
+        .map(|&part| {
+            json!({
+                "key": part.key(),
+                "added": part.component(prefix).current().is_some(),
+                "download_bytes": part.download_size(),
+            })
+        })
+        .collect()
+}
+
+fn part(args: &[String]) -> Result<Part> {
+    match args {
+        [key] => Part::from_key(key).ok_or_else(|| format!("{key:?} is no part").into()),
+        _ => Err(USAGE.into()),
+    }
+}
+
+/// `droiduin component add <part>`: a line per step (`looking`, `downloading <bytes> <of>`,
+/// `installing`, `building`), then `added`.
+pub fn add(args: &[String]) -> Result<()> {
+    let part = part(args)?;
+    let prefix = Prefix::from_env()?;
+    let webview = crate::webview::helper_binary();
+    let mut said = None;
+    ::parts::add(
+        &prefix,
+        part,
+        Programs {
+            droiduin: &mut this_program,
+            webview: webview.as_deref(),
+        },
+        &mut |step| {
+            if said == Some(step) {
+                return;
+            }
+            said = Some(step);
+            match step {
+                Step::Looking => println!("looking"),
+                Step::Downloading { done, total } => println!("downloading {done} {total}"),
+                Step::Installing => println!("installing"),
+                Step::Building => println!("building"),
+            }
+        },
+    )?;
+    if part == Part::PhoneOnly {
+        translate_arm(&prefix, true)?;
+    }
+    println!("added");
+    Ok(())
+}
+
+/// `droiduin component drop <part>`
+pub fn drop_part(args: &[String]) -> Result<()> {
+    let part = part(args)?;
+    let prefix = Prefix::from_env()?;
+    if part == Part::PhoneOnly {
+        translate_arm(&prefix, false)?;
+    }
+    ::parts::remove(&prefix, part, &mut this_program)?;
+    println!("dropped");
+    Ok(())
+}
+
+/// `droiduin component update`: the web engine shows pages nobody vouches for, so a newer one
+/// is installed as soon as it is found, unless the user turned that off. Looks once a day.
+pub fn update(args: &[String]) -> Result<()> {
+    use ::parts::web::{self, install};
+    if !args.is_empty() {
+        return Err(USAGE.into());
+    }
+    let cef = Prefix::from_env()?.cef();
+    if cef.current().is_none() || !install::UpdateState::load(&cef).due(install::now()) {
+        return Ok(());
+    }
+    let helper = crate::webview::helper_binary()
+        .ok_or("droiduin-webview is not installed next to droiduin")?;
+    let what = web::update(&cef, &helper, web::Job::Check, &|_| {})?;
+    println!("{what}");
+    Ok(())
+}
+
+/// Whether native code made only for phones runs, through its part.
+fn translate_arm(prefix: &Prefix, on: bool) -> Result<()> {
+    let path = settings::store_path(&prefix.root);
+    let mut store = Store::load(&path)?;
+    store.set_arm_translation(on);
+    store.save(&path)?;
+    Ok(())
+}
+
+/// Runs `droiduin` with `args`; its last line of errors says why it failed.
+fn this_program(args: &[&str]) -> std::result::Result<(), String> {
+    let exe = crate::self_exe().map_err(|e| e.to_string())?;
+    let out = std::process::Command::new(exe)
+        .args(args)
+        .stdin(std::process::Stdio::null())
+        .output()
+        .map_err(|e| format!("droiduin: {e}"))?;
+    if out.status.success() {
+        return Ok(());
+    }
+    let text = String::from_utf8_lossy(&out.stderr);
+    let last = text.lines().rev().find(|l| !l.trim().is_empty());
+    Err(last.map_or_else(
+        || format!("droiduin {}: {}", args[0], out.status),
+        |l| l.trim_start_matches("droiduin: ").to_owned(),
+    ))
 }
 
 #[cfg(test)]

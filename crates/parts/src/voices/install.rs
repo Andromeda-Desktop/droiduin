@@ -1,4 +1,5 @@
-//! Installing Natural voices (`speech::engine::kokoro::component`): which version is
+// Changed by the Andromeda project, 2026: see ANDROMEDA.md.
+//! Installing Natural voices (`speech::kokoro::component`): which version is
 //! installed, downloading it with the hub's HTTP client (cancellable), and checking its
 //! files.
 
@@ -12,7 +13,7 @@ use std::{
 };
 
 use prefix::components::Component;
-use speech::engine::kokoro::component::{self as kokoro, Progress};
+use speech::kokoro::component::{self as kokoro, Progress};
 
 use crate::http;
 

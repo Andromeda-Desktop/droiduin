@@ -1,3 +1,4 @@
+// Changed by the Andromeda project, 2026: see ANDROMEDA.md.
 //! settings: Droiduin's Android global settings: the per-prefix store, read-only sync with the
 //! host desktop, and the Material You system palette.
 //!
@@ -102,9 +103,11 @@ pub mod firewall;
 pub mod heap;
 mod host;
 pub mod keymap;
+pub mod languages;
 pub mod netlog;
 mod palette;
 mod permissions;
+mod places;
 pub mod proxy;
 mod storage;
 mod store;
@@ -123,6 +126,7 @@ pub use permissions::{
     access_log_path, custom_windows, forget_app, forget_window_sizes, parse_coordinates,
     parse_locale_tags, permissions_path, reset_app, retain_apps, update as update_permissions,
 };
+pub use places::PLACES;
 pub use storage::{Folder, Mapping, UserDirs};
 pub use store::{
     FULL_LOGS_FOR, Namespace, NightMode, Pref, Renderer, Store, TimeFormat, full_logs_on,

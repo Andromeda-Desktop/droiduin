@@ -1493,6 +1493,7 @@ dependencies = [
  "libloading 0.9.1",
  "libsqlite3-sys",
  "nanomp3",
+ "parts",
  "pipewire",
  "prefix",
  "rustix",
@@ -3150,24 +3151,20 @@ version = "0.4.3"
 dependencies = [
  "async-channel",
  "blocking",
- "crabz2",
  "gpu-driver",
  "gpui-component",
  "gpui-kit-assets",
  "gpui-pre",
  "gpui-pre-platform",
  "libc",
+ "parts",
  "pipewire",
  "prefix",
  "rustix",
  "serde_json",
  "settings",
- "sha1_smol",
- "sha2 0.10.9",
  "speech",
  "system",
- "tar",
- "ureq",
 ]
 
 [[package]]
@@ -5045,6 +5042,20 @@ dependencies = [
  "redox_syscall",
  "smallvec",
  "windows-link 0.2.1",
+]
+
+[[package]]
+name = "parts"
+version = "0.4.3"
+dependencies = [
+ "crabz2",
+ "prefix",
+ "serde_json",
+ "sha1_smol",
+ "sha2 0.10.9",
+ "speech",
+ "tar",
+ "ureq",
 ]
 
 [[package]]

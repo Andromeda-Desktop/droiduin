@@ -1,3 +1,4 @@
+// Changed by the Andromeda project, 2026: see ANDROMEDA.md.
 //! Installing microG (`super`): its pinned release, downloading the two APKs (size and SHA-256
 //! checked as they arrive, cancellable), installing them as packages with `droiduin install
 //! --installer droiduin-component` (the only way their names install, see `prefix::microg`;
@@ -248,25 +249,6 @@ fn remove(dir: &Path) -> Result<(), String> {
         Err(e) if e.kind() != io::ErrorKind::NotFound => Err(format!("{}: {e}", dir.display())),
         _ => Ok(()),
     }
-}
-
-/// [`Cli`] through the `droiduin` binary: its last output line is the error.
-pub fn droiduin(args: &[&str]) -> Result<(), String> {
-    eprintln!("hub: components: droiduin {}", args.join(" "));
-    let out = std::process::Command::new(crate::paths::droiduin())
-        .args(args)
-        .stdin(std::process::Stdio::null())
-        .output()
-        .map_err(|e| format!("droiduin: {e}"))?;
-    if out.status.success() {
-        return Ok(());
-    }
-    let text = String::from_utf8_lossy(&out.stderr);
-    let last = text.lines().rev().find(|l| !l.trim().is_empty());
-    Err(last.map_or_else(
-        || format!("droiduin {}: {}", args[0], out.status),
-        |l| l.trim_start_matches("droiduin: ").to_owned(),
-    ))
 }
 
 #[cfg(test)]

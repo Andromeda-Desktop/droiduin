@@ -1,3 +1,4 @@
+// Changed by the Andromeda project, 2026: see ANDROMEDA.md.
 //! Installing, updating, rolling back and removing the CEF component (`prefix::components`).
 //!
 //! An install downloads the build's `.tar.bz2` next to the component (never `/tmp`), checks

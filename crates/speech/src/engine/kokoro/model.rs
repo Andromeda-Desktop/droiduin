@@ -1,3 +1,4 @@
+// Changed by the Andromeda project, 2026: see ANDROMEDA.md.
 //! Kokoro-82M through ONNX Runtime: token ids + a 256-float style vector + speed in,
 //! 24 kHz mono float PCM out. The runtime library is loaded at run time from the component.
 
@@ -10,7 +11,7 @@ use ort::{
 };
 
 pub(crate) const SAMPLE_RATE: u32 = 24_000;
-pub(crate) const STYLE_DIM: usize = 256;
+pub(crate) use crate::kokoro::voices::STYLE_DIM;
 
 /// Kokoro's token id for a phoneme character (`vocab` in the model's `config.json`).
 pub(crate) fn token_id(c: char) -> Option<i64> {

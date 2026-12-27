@@ -1,3 +1,4 @@
+// Changed by the Andromeda project, 2026: see ANDROMEDA.md.
 //! Domain blocklist subscriptions for the Networking page: the hub downloads each list
 //! (never an app), parses it and writes its compiled file, which every running app's DNS
 //! resolver maps at once (`settings::blocklist`). A list is fetched when added, on the
@@ -71,7 +72,7 @@ pub fn fetch(dir: &Path, url: &str) -> Result<Info, String> {
     if !url.starts_with("https://") {
         return Err(HTTP_REFUSED.into());
     }
-    fetch_with(dir, url, crate::http::open_https)
+    fetch_with(dir, url, parts::http::open_https)
 }
 
 fn fetch_with(
@@ -111,7 +112,7 @@ mod tests {
     #[test]
     fn fetches_compiles_and_reports() {
         let dir = std::env::temp_dir().join(format!("hub-blocklists-{}", std::process::id()));
-        let base = crate::http::serve(vec![
+        let base = parts::http::serve(vec![
             (
                 "/hosts".into(),
                 b"# list\n0.0.0.0 ads.example\n0.0.0.0 bad..name\n".to_vec(),
@@ -122,8 +123,8 @@ mod tests {
         assert!(stale(&dir, &url));
         // The test server is plain HTTP, which the hub refuses.
         assert_eq!(fetch(&dir, &url).unwrap_err(), HTTP_REFUSED);
-        assert!(crate::http::open_https(&url).is_err());
-        let fetch = |dir: &Path, url: &str| fetch_with(dir, url, crate::http::open);
+        assert!(parts::http::open_https(&url).is_err());
+        let fetch = |dir: &Path, url: &str| fetch_with(dir, url, parts::http::open);
         let info = fetch(&dir, &url).unwrap();
         assert_eq!((info.entries, info.skipped), (1, 1));
         assert_eq!(read(&dir, &url).info, Some(info));

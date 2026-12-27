@@ -1,3 +1,4 @@
+// Changed by the Andromeda project, 2026: see ANDROMEDA.md.
 //! The ARM translation component (`components/arm64-bridge`): the translator that runs
 //! native code built only for ARM phones, and the ARM system libraries that code needs.
 //! Used when ARM translation is on (the Advanced page's Experimental section, which links
@@ -15,7 +16,7 @@
 //! runs instead of the real one (tests). Log lines start with `hub: components`.
 
 mod build;
-mod download;
+use parts::arm::download;
 
 use std::{
     collections::VecDeque,
@@ -47,7 +48,7 @@ use super::{
     megabytes,
     webview::numbers,
 };
-use crate::http;
+use parts::http;
 
 /// The entry's key: `--page components:arm`.
 pub const KEY: &str = "arm";
