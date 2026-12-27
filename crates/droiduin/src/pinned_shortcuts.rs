@@ -79,11 +79,10 @@ pub(crate) fn staged_icons(data_dir: &Path, id: &str) -> Option<Vec<Vec<u8>>> {
 
 /// The staged files of [`staged_icons`], as the app wrote them.
 fn staged_pngs(data_dir: &Path, id: &str) -> Option<Vec<Vec<u8>>> {
-    let own = data_dir.canonicalize().ok()?;
     let dir = staged_dir(data_dir, id);
     desktop::ICON_SIZES
         .iter()
-        .map(|size| own_png(&own, &dir.join(format!("{size}.png"))))
+        .map(|size| own_png(data_dir, &dir.join(format!("{size}.png"))))
         .collect()
 }
 
@@ -108,7 +107,8 @@ fn staged_dir(data_dir: &Path, id: &str) -> PathBuf {
 }
 
 /// The PNG at `path` when it is a regular file in `own` once open (no symlink, nor a dir on
-/// the way swapped for one meanwhile).
+/// the way swapped for one meanwhile). `own` itself may be reached through a link (a home that is
+/// one, as on Fedora's image-based systems, or a prefix moved to another drive).
 pub(crate) fn own_png(own: &Path, path: &Path) -> Option<Vec<u8>> {
     let file = fs::File::options()
         .read(true)
@@ -116,7 +116,7 @@ pub(crate) fn own_png(own: &Path, path: &Path) -> Option<Vec<u8>> {
         .open(path)
         .ok()?;
     let opened = fs::read_link(format!("/proc/self/fd/{}", file.as_raw_fd())).ok()?;
-    if !opened.starts_with(own) || !file.metadata().ok()?.is_file() {
+    if !opened.starts_with(fs::canonicalize(own).ok()?) || !file.metadata().ok()?.is_file() {
         return None;
     }
     let mut bytes = Vec::new();
@@ -265,6 +265,24 @@ mod tests {
         let _ = fs::remove_dir_all(&d);
         fs::create_dir_all(&d).unwrap();
         d
+    }
+
+    #[test]
+    fn a_png_behind_a_linked_home_is_its_own() {
+        const PNG: &[u8] = b"\x89PNG\r\n\x1a\n";
+        let d = dir("linked");
+        let (real, home) = (d.join("real"), d.join("home"));
+        fs::create_dir_all(real.join("stage")).unwrap();
+        std::os::unix::fs::symlink(&real, &home).unwrap();
+        fs::write(real.join("outside.png"), PNG).unwrap();
+        let stage = home.join("stage");
+        fs::write(stage.join("a.png"), PNG).unwrap();
+        std::os::unix::fs::symlink("../outside.png", stage.join("b.png")).unwrap();
+        std::os::unix::fs::symlink("..", stage.join("up")).unwrap();
+        assert!(own_png(&stage, &stage.join("a.png")).is_some());
+        assert!(own_png(&stage, &stage.join("b.png")).is_none());
+        assert!(own_png(&stage, &stage.join("up/outside.png")).is_none());
+        fs::remove_dir_all(&d).unwrap();
     }
 
     #[test]
