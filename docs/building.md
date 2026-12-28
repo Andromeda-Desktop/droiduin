@@ -1,3 +1,4 @@
+<!-- Changed by the Andromeda project, 2026: see ANDROMEDA.md. -->
 # Building Droiduin from source
 
 Building from source gets you the newest code. A source install lives in `~/.droiduin` beside your apps. Don't keep it alongside a package: `droiduin doctor` tells you when both are installed and which one runs.
@@ -7,7 +8,7 @@ Building from source gets you the newest code. A source install lives in `~/.dro
 - Linux on **x86_64** (64-bit Intel or AMD) with a **Wayland** desktop. Droiduin is developed and tested on x86_64 only.
 - **JDK 25** or newer, with `javac` and `java` on your `PATH`. A source install runs apps on the JDK that `JAVA_HOME` names, else the `java` on your `PATH`; `DROIDUIN_JAVA_HOME` overrides both (and a package's bundled runtime). Apps started from the app menu look it up the same way, so set it for your whole desktop session, not only in a terminal.
 - **Rust**, stable, through [rustup](https://rustup.rs).
-- **Android SDK build-tools 36.0.0**, for `aapt2`, which builds Android's system resources. The build looks in `~/Android/Sdk/build-tools/36.0.0/`; set `ANDROID_HOME` (or `AAPT2`) if yours is elsewhere. Get it with Android Studio or `sdkmanager "build-tools;36.0.0"`.
+- **Android SDK build-tools 36.0.0**, for `aapt2`, which builds Android's system resources. The build looks in `~/Android/Sdk/build-tools/36.0.0/`; set `ANDROID_HOME` (or `AAPT2`) if yours is elsewhere. Get it with Android Studio or `sdkmanager "build-tools;36.0.0"`, or, without the SDK, on its own from Google's Maven repository: `packaging/versions.sh` has the address, and `AAPT2` names the file.
 - **Python 3**, to compile Android's hyphenation patterns (without it, text hyphenates only at soft hyphens).
 - Development packages of the libraries Droiduin links: PipeWire, Wayland, xkbcommon, fontconfig, FreeType, EGL, OpenGL and OpenGL ES, and `clang` with libclang (for PipeWire's bindings). [`packaging/deps.sh`](../packaging/deps.sh) lists Ubuntu's package names.
 - The [optional libraries](../README.md#optional-libraries) (FFmpeg, libpulse, libfdk-aac, Vulkan).

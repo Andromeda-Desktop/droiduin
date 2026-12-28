@@ -1,5 +1,6 @@
+# Changed by the Andromeda project, 2026: see ANDROMEDA.md.
 blank_issues_enabled: false
 contact_links:
   - name: Security problem
-    url: https://github.com/allenguarnes/droiduin/security/advisories/new
+    url: https://github.com/Andromeda-Desktop/droiduin/security/advisories/new
     about: Report a vulnerability privately. Please don't open a public issue for it.

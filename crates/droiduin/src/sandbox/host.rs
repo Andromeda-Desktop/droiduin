@@ -1,3 +1,4 @@
+// Changed by the Andromeda project, 2026: see ANDROMEDA.md.
 //! `droiduin sandbox-host <package> [<VAR>=<fd>]... host=<fd> [-D<prop>=<value>]...`
 //! (internal): the sandboxed app's process on the host side, started by `run` before it
 //! enters the sandbox, ending with it (parent-death signal).
@@ -900,7 +901,7 @@ impl Host {
             &request.mime_types,
             initial.as_deref(),
             kept,
-            &super::shared_storage(&self.prefix.root, &self.package, &permissions),
+            &super::chooser_storage(&permissions),
         );
         let paths = file_chooser::choose(&request)?;
         if paths.is_empty() {

@@ -1,3 +1,4 @@
+// Changed by the Andromeda project, 2026: see ANDROMEDA.md.
 //! The desktop's file chooser, through xdg-desktop-portal's FileChooser: what Android's
 //! document picker (`ACTION_OPEN_DOCUMENT`, `ACTION_GET_CONTENT`, `ACTION_CREATE_DOCUMENT`,
 //! `ACTION_OPEN_DOCUMENT_TREE`) shows on a phone. `natives::documents` calls [`choose`] in an
@@ -78,9 +79,9 @@ pub(crate) struct Request {
 /// 1. `initial` (the intent's `EXTRA_INITIAL_URI`), which the caller checked the app holds a
 ///    grant for, or a file's folder;
 /// 2. the latest of the app's `kept` grants, or a file's folder;
-/// 3. what the app sees as shared storage (`shared`: its host folder, and the host folders
-///    mapped over its shared folders); to open or save files, the mapped `Documents` or
-///    `Download` when every MIME type suggests the same one.
+/// 3. to open or save files, the user's folder every MIME type suggests ([`suggested_folder`]);
+/// 4. where the user's files are (`shared`: that folder, then the user's folders by the names
+///    Android gives them, `sandbox::chooser_storage`).
 pub(crate) fn start_folder(
     kind: Kind,
     mime_types: &[String],
@@ -122,7 +123,8 @@ pub(crate) fn granted<'a>(
 }
 
 /// The shared folder that files of `mime_types` usually go in: `Documents` for documents,
-/// `Download` for other `application/` types; `None` for anything else, or a mix.
+/// `Pictures`, `Movies` and `Music` for media, `Download` for other `application/` types;
+/// `None` for anything else, or a mix.
 fn suggested_folder(mime_types: &[String]) -> Option<&'static str> {
     let mut wanted = None;
     for m in mime_types.iter().filter(|m| !m.is_empty() && *m != "*/*") {
@@ -133,8 +135,13 @@ fn suggested_folder(mime_types: &[String]) -> Option<&'static str> {
             || ["application/pdf", "application/rtf", "application/msword"].contains(&m.as_str());
         let name = match document {
             true => "Documents",
-            false if m.starts_with("application/") => "Download",
-            false => return None,
+            false => match m.split('/').next() {
+                Some("image") => "Pictures",
+                Some("video") => "Movies",
+                Some("audio") => "Music",
+                Some("application") => "Download",
+                _ => return None,
+            },
         };
         if wanted.is_some_and(|w| w != name) {
             return None;
@@ -423,17 +430,22 @@ mod tests {
             fs::create_dir_all(&d).unwrap();
             d
         };
-        let (shared, docs, down, kept_dir, picked) = (
+        let (shared, docs, down, pics, kept_dir, picked) = (
             dir("sdcard"),
             dir("Documents"),
             dir("Downloads"),
+            dir("Pictures"),
             dir("Manga"),
             dir("Picked/sub"),
         );
         fs::write(picked.join("a.txt"), "").unwrap();
         let storage = (
             shared.clone(),
-            vec![("Documents", docs.clone()), ("Download", down.clone())],
+            vec![
+                ("Documents", docs.clone()),
+                ("Download", down.clone()),
+                ("Pictures", pics.clone()),
+            ],
         );
         let grant = |path: &Path, time_ms| DocumentGrant {
             path: path.to_owned(),
@@ -479,7 +491,9 @@ mod tests {
             start(Kind::Open, &["text/plain", "application/zip"], None, &[]),
             Some(shared.clone())
         );
-        assert_eq!(start(Kind::Open, &["image/png"], None, &[]), Some(shared));
+        assert_eq!(start(Kind::Open, &["image/png"], None, &[]), Some(pics));
+        // One the user hasn't got.
+        assert_eq!(start(Kind::Open, &["audio/*"], None, &[]), Some(shared));
         let unmapped = (t.join("sdcard"), Vec::new());
         assert_eq!(
             start_folder(Kind::Save, &m(&["application/pdf"]), None, &[], &unmapped),

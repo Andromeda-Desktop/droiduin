@@ -1,4 +1,5 @@
 #!/bin/sh
+# Changed by the Andromeda project, 2026: see ANDROMEDA.md.
 # Builds a Droiduin release in an ubuntu:24.04 container (glibc 2.39, the oldest supported
 # base) after packaging/deps.sh: the Rust binaries, the Hub, the framework, its resources and
 # fonts, and a jlink'd Java runtime, staged once under /usr/lib/droiduin and packaged as
@@ -17,7 +18,7 @@ cd "$(dirname "$0")/.."
 
 opt=/opt/droiduin-build
 export JAVA_HOME=${JAVA_HOME:-$opt/jdk}
-export ANDROID_HOME=${ANDROID_HOME:-$opt/android-sdk}
+AAPT2=${AAPT2:-$opt/aapt2/aapt2}
 export RUSTUP_HOME=${RUSTUP_HOME:-$opt/rustup} CARGO_HOME=${CARGO_HOME:-$opt/cargo}
 export PATH="$JAVA_HOME/bin:$CARGO_HOME/bin:$PATH"
 die() { echo "packaging/build.sh: $*" >&2; exit 1; }
@@ -58,7 +59,7 @@ strip --strip-debug "$lib"/bin/*
 
 # 2. Framework, system resources, fonts (they download AOSP sources into target/).
 sh framework/build.sh
-AAPT2="$ANDROID_HOME/build-tools/$BUILD_TOOLS/aapt2" sh framework/res/build.sh
+AAPT2="$AAPT2" sh framework/res/build.sh
 sh framework/fonts/build.sh
 [ -f target/framework/fonts/hyphen-data/hyph-en-us.hyb ] ||
     die "fonts: no hyphenation patterns (python3 missing?)"
@@ -66,7 +67,7 @@ cp -R target/framework "$lib/system/framework"
 # Build leftovers: only what `droiduin setup` installs from target/framework ships.
 ( cd "$lib/system/framework" && find . -mindepth 1 -maxdepth 1 \
     ! -name '*.jar' ! -name framework-res.apk ! -name aot-base.classlist \
-    ! -name fonts ! -name priv-app -exec rm -rf {} + )
+    ! -name fonts ! -name icu ! -name priv-app -exec rm -rf {} + )
 # ARM translation's build scripts and sources (`droiduin component build arm64-bridge`).
 cp -R bridge "$lib/system/bridge"
 

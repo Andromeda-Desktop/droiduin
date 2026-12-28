@@ -1,3 +1,4 @@
+# Changed by the Andromeda project, 2026: see ANDROMEDA.md.
 """Writes THIRD-PARTY-NOTICES: the license texts and notices of everything Droiduin's release
 packages ship besides Droiduin's own code. Run through packaging/third-party.sh, which documents
 the arguments. Deterministic: the same checkout, Cargo.lock and framework build give the same
@@ -226,7 +227,8 @@ def main():
     root = os.path.abspath(root)
     fonts = os.path.join(framework, "fonts")
     hyphen = os.path.join(fonts, "hyphen-data")
-    for p in (fonts, hyphen):
+    icu = os.path.join(framework, "icu")
+    for p in (fonts, hyphen, icu):
         if not os.path.isdir(p):
             die(f"{p} is missing: build the framework first (sh framework/build.sh)")
 
@@ -254,7 +256,7 @@ def main():
     o.w("     droiduin-webview and droiduin-speech)")
     o.w("  4. Fonts")
     o.w("  5. Hyphenation patterns")
-    o.w("  6. Other code and data")
+    o.w("  6. ICU, and other code and data")
     o.w("  7. Java runtime")
     o.w("  8. License texts")
 
@@ -322,7 +324,8 @@ def main():
             o.w("The corresponding source is the crate above (crates.io) and plasma-wayland-")
             o.w("protocols (https://invent.kde.org/libraries/plasma-wayland-protocols); Droiduin's")
             o.w("complete source, from which droiduin-hub can be rebuilt with a modified copy, is")
-            o.w("at https://github.com/allenguarnes/droiduin under the tag of this release.")
+            o.w("at https://github.com/Andromeda-Desktop/droiduin (Andromeda's changed copy, which this")
+            o.w("package is built from).")
             o.w()
 
     # 4. Fonts
@@ -355,7 +358,17 @@ def main():
             o.text(n, read(os.path.join(hyphen, n)))
 
     # 6. Other
-    o.section(6, "Other code and data")
+    o.section(6, "ICU, and other code and data")
+    o.entry(
+        "ICU (International Components for Unicode) 75",
+        ["License: Unicode-3.0, and the licenses of the parts it names",
+         "Source: https://android.googlesource.com/platform/external/icu (tag android-15.0.0_r36),",
+         "        from https://github.com/unicode-org/icu",
+         "Used: the android.icu classes in framework.jar; ICU's data in system/framework/icu/"],
+    )
+    o.w("One change to its sources: framework/icu/data-loading.patch.")
+    o.w()
+    o.text("LICENSE", read(os.path.join(icu, "LICENSE")))
     o.entry(
         "Android Open Source Project",
         ["License: Apache-2.0", "Source: https://source.android.com (tag android-15.0.0_r36)"],
@@ -380,7 +393,7 @@ def main():
     o.entry(
         "Unicode CLDR and ICU data",
         ["License: Unicode-3.0",
-         "Used: CLDR list, relative-time and number data and ICU time zone data in framework.jar"],
+         "Used: Unicode Character Database data in framework.jar"],
     )
     o.w("Under the Unicode License v3; its text is the first part of ICU's license in section 2.")
     o.w()

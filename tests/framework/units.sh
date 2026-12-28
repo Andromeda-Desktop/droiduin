@@ -1,4 +1,5 @@
 #!/bin/sh
+# Changed by the Andromeda project, 2026: see ANDROMEDA.md.
 # Pure-logic framework checks that need no natives, window or app: each
 # tests/framework/units/*Test.java has a main() that asserts and prints one "ok" line. They
 # run on the plain JVM with framework.jar on the class path.
@@ -10,5 +11,5 @@ out=target/unittest
 rm -rf "$out" && mkdir -p "$out"
 javac --release 21 -nowarn -cp "$fw/framework.jar" -d "$out" tests/framework/units/*.java
 for f in tests/framework/units/*Test.java; do
-    java -ea -cp "$fw/framework.jar:$out" "$(basename "$f" .java)"
+    java -ea "-Ddroiduin.icu=$fw/icu" -cp "$fw/framework.jar:$out" "$(basename "$f" .java)"
 done

@@ -1,22 +1,15 @@
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/full-logo-vertical-dark.svg">
-    <img src="assets/full-logo-vertical.svg" alt="Droiduin" width="240">
-  </picture>
-</p>
+<!-- Changed by the Andromeda project, 2026: see ANDROMEDA.md. -->
+# Android apps for Andromeda
 
-<p align="center"><b>Run Android apps on Linux as if they were Linux apps.</b></p>
+**This is Andromeda's changed copy of [Droiduin](https://github.com/allenguarnes/droiduin), created and maintained by [Allen Guarnes](https://github.com/allenguarnes).** It is not the official Droiduin. If you want Droiduin itself, get it from [its own page](https://github.com/allenguarnes/droiduin).
 
-<p align="center">
-  <a href="#install">Install</a> ·
-  <a href="#quick-start">Quick start</a> ·
-  <a href="#what-works">What works</a> ·
-  <a href="docs/compatibility.md">App compatibility</a> ·
-  <a href="#limitations">Limitations</a> ·
-  <a href="#using-droiduin">Usage</a> ·
-  <a href="#reporting-a-problem">Report a problem</a> ·
-  <a href="CONTRIBUTING.md">Contributing</a>
-</p>
+Droiduin is what makes this work, and nearly all of the code here is its author's. We keep this copy to fix what stops apps in the [Andromeda desktop](https://github.com/Andromeda-Desktop/desktop) and to fit it in there. **[ANDROMEDA.md](ANDROMEDA.md)** lists every change and the version it is based on. The [license](#license), the [notices](NOTICE) and the [credits](#credits) are the original's, with ours added.
+
+Please report a problem with this copy [here](https://github.com/Andromeda-Desktop/droiduin/issues), not to Droiduin's author. There are no releases of this copy yet: [build it from source](#building-from-source).
+
+The rest of this page is Droiduin's own, on what it is and how to use it.
+
+---
 
 Droiduin runs Android apps (`.apk` files) directly on your Linux desktop. Each app gets its own window, its own entry in your app menu and its own icon in your taskbar. There is no virtual machine, no Android system running in the background and no container to start first. Droiduin converts each app once, when you install it, so after that it starts as quickly as any other desktop program.
 
@@ -51,7 +44,7 @@ Waydroid and emulators run real Android, so more apps work on them today. Droidu
 
 ## Install
 
-Droiduin needs Linux on **x86_64** (64-bit Intel or AMD) with a **Wayland** desktop (GNOME, KDE Plasma, Sway, Hyprland, ...). The packages bring their own Java runtime. Download yours from the [Releases page](https://github.com/allenguarnes/droiduin/releases), then:
+Droiduin needs Linux on **x86_64** (64-bit Intel or AMD) with a **Wayland** desktop (GNOME, KDE Plasma, Sway, Hyprland, ...). The packages bring their own Java runtime. The original's packages are on [its Releases page](https://github.com/allenguarnes/droiduin/releases); this copy has none yet. With a package:
 
 - **Ubuntu 24.04 or newer, Debian 13 or newer:**
 
@@ -182,7 +175,7 @@ The full command and Hub reference, where Droiduin keeps things, and its logs: *
 
 1. **Run `droiduin doctor`.** It checks your system, the installation and your apps, and says what to do about each problem. `droiduin doctor --fix` repairs what Droiduin can rebuild by itself and removes stale source-install binaries shadowing a system package; it never deletes app data.
 2. **Turn on full logs** for the app: its page in the Hub, **Advanced**, **Full logs** (or run `droiduin run --log --verbose <package>`). They turn off by themselves after a day.
-3. **Reproduce the problem** and [open an issue](https://github.com/allenguarnes/droiduin/issues/new/choose) (the **An app doesn't work** form asks for all of this) with the app's name and version, your Linux distribution and desktop, and the app's log, `~/.droiduin/log/<package>.log`. If it crashed in native code, also attach `~/.droiduin/log/<package>.crash.txt`.
+3. **Reproduce the problem** and [open an issue](https://github.com/Andromeda-Desktop/droiduin/issues/new/choose) (the **An app doesn't work** form asks for all of this) with the app's name and version, your Linux distribution and desktop, and the app's log, `~/.droiduin/log/<package>.log`. If it crashed in native code, also attach `~/.droiduin/log/<package>.crash.txt`.
 
 Logs and crash reports never leave your computer unless you attach them yourself. Passwords, tokens and email names are blanked out of logs, but the crash report isn't filtered: read both before you share them. More in [Logs](docs/usage.md#logs).
 
@@ -261,7 +254,7 @@ The maintainer decides what Droiduin does and how it behaves, makes the design d
 
 ## Credits
 
-Created and maintained by [Allen Guarnes](https://github.com/allenguarnes).
+Droiduin is created and maintained by [Allen Guarnes](https://github.com/allenguarnes). The changes in this copy are by the Andromeda Desktop contributors ([ANDROMEDA.md](ANDROMEDA.md)).
 
 Droiduin stands on the work of many people and projects. Their licenses and required notices are in [NOTICE](NOTICE) and, for the release packages, in their `THIRD-PARTY-NOTICES` file.
 
@@ -270,7 +263,7 @@ Droiduin stands on the work of many people and projects. Their licenses and requ
 - **[Android Open Source Project](https://source.android.com):** the Android API Droiduin implements, the framework classes it ports, its system resources, its fonts (those its `fonts.xml` names: Roboto, Droid Sans Mono, the Noto fonts for serif, other scripts and emoji, and Cutive Mono, Coming Soon, Dancing Script, Carrois Gothic SC and Source Sans Pro), its hyphenation patterns (by the many authors of the TeX hyphenation patterns), and parts of the libraries AOSP carries: Apache HttpComponents' legacy HTTP client (The Apache Software Foundation), Bouncy Castle and the XmlPull API.
 - **[OpenJDK](https://openjdk.org):** the Java runtime every app runs on; the release packages bundle [Eclipse Temurin](https://adoptium.net)'s build, from the Eclipse Adoptium project.
 - **[Skia](https://skia.org)**, through [rust-skia](https://github.com/rust-skia/rust-skia): all drawing and text, with the libraries built into it: [HarfBuzz](https://harfbuzz.github.io), [ICU](https://icu.unicode.org), [libpng](http://www.libpng.org), [libjpeg-turbo](https://libjpeg-turbo.org), [libwebp](https://chromium.googlesource.com/webm/libwebp), [zlib](https://zlib.net), [Expat](https://libexpat.github.io), [Wuffs](https://github.com/google/wuffs) and [Vulkan Memory Allocator](https://github.com/GPUOpen-LibrariesAndSDKs/VulkanMemoryAllocator).
-- **[Unicode CLDR](https://cldr.unicode.org)** and ICU's data: locale data (list and relative-time patterns, number symbols, index characters) and time zone data.
+- **[ICU](https://icu.unicode.org)** (Unicode License v3) with the [Unicode CLDR](https://cldr.unicode.org)'s data, as Android ships it: Android's language, date, number and sorting functions (added in this copy).
 - **[SQLite](https://sqlite.org)** (public domain), through [libsqlite3-sys](https://github.com/rusqlite/rusqlite): Android's database API.
 - **[hayro](https://github.com/LaurenzV/hayro)** (Apache-2.0/MIT): PDF page rendering (Android's PdfRenderer).
 - **[GPUI](https://www.gpui.rs)**, [gpui-component](https://github.com/longbridge/gpui-component) and the [Lucide](https://lucide.dev) icons: Droiduin Hub's interface.
@@ -279,7 +272,7 @@ Droiduin stands on the work of many people and projects. Their licenses and requ
 - **[Material Color Utilities](https://github.com/material-foundation/material-color-utilities)** (Apache-2.0): the dynamic color palettes, ported.
 - **[misaki](https://github.com/hexgrad/misaki)** by hexgrad (Apache-2.0): English phoneme conventions and rules for the natural voices, ported.
 - **[Chromium Embedded Framework](https://bitbucket.org/chromiumembedded/cef)**'s C API headers, from which Droiduin's `WebView` bindings are generated.
-- **[Outfit](https://github.com/Outfitio/Outfit-Fonts)** by Rodrigo Fuenzalida and the Outfit Project Authors: the typeface of the Droiduin logo.
+- **[Outfit](https://github.com/Outfitio/Outfit-Fonts)** by Rodrigo Fuenzalida and the Outfit Project Authors: the typeface of the official Droiduin logo, which this copy doesn't use.
 - The many Rust crates listed in `Cargo.lock`, and every project named in [NOTICE](NOTICE).
 
 ### Everything else
@@ -288,12 +281,12 @@ Droiduin also downloads Chromium (CEF), microG, the Kokoro voices with ONNX Runt
 
 ## Support
 
-If Droiduin has earned a spot on your desktop, you can back its development on [GitHub Sponsors](https://github.com/sponsors/allenguarnes) or [Buy Me a Coffee](https://buymeacoffee.com/allenguarnes). Trying apps and reporting what breaks helps just as much.
+If this has earned a spot on your desktop, you can back Droiduin's development, by its author, on [GitHub Sponsors](https://github.com/sponsors/allenguarnes) or [Buy Me a Coffee](https://buymeacoffee.com/allenguarnes). Trying apps and reporting what breaks helps just as much.
 
 ## License
 
-Droiduin is licensed under the [Apache License 2.0](LICENSE). It includes code derived from the Android Open Source Project and other permissively licensed projects; see [NOTICE](NOTICE).
+Droiduin, and our changes to it, are licensed under the [Apache License 2.0](LICENSE). It includes code derived from the Android Open Source Project and other permissively licensed projects; see [NOTICE](NOTICE).
 
-The Droiduin logo's mascot is modified from the Android robot. The Android robot is reproduced or modified from work created and shared by Google and used according to terms described in the [Creative Commons 3.0 Attribution License](https://creativecommons.org/licenses/by/3.0/).
+This copy doesn't use Droiduin's logo. In the original, the logo's mascot is modified from the Android robot. The Android robot is reproduced or modified from work created and shared by Google and used according to terms described in the [Creative Commons 3.0 Attribution License](https://creativecommons.org/licenses/by/3.0/).
 
 Android, Google Play, YouTube and Google Maps are trademarks of Google LLC. Droiduin is not affiliated with or endorsed by Google. Other names of products, apps and companies mentioned here are trademarks of their respective owners; they are named only to describe compatibility, and their owners do not endorse Droiduin.

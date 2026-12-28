@@ -1,3 +1,4 @@
+// Changed by the Andromeda project, 2026: see ANDROMEDA.md.
 //! Wayland display layer: `xdg_toplevel` windows drawn with Skia, paced by `wl_surface.frame`,
 //! with pointer/touch/keyboard input surfaced as [`Event`]s.
 //!
@@ -1307,8 +1308,10 @@ impl State {
             != (w.size.width_logical, w.size.height_logical);
         // Letterboxed windows set theirs in `answer`. With holes, only the backdrop changes.
         let region_changed = w.opaque && w.letterbox.is_none() && resized;
-        // A window that set its geometry keeps it right, decorated or no longer.
-        let framed = w.decor.as_ref().is_some_and(|d| d.drawn) || w.applied_geometry.is_some();
+        // Every toplevel sets its geometry, with Droiduin's bar or without: a surface that sets
+        // none has all it shows for one (xdg-shell), and a dialog's shadow, a subsurface past the
+        // window's edges, would make the window wider while it is up.
+        let framed = matches!(w.shell, window::Shell::Toplevel(_));
         w.size = size;
         if w.configured && notify {
             let event = Event::Configure {
@@ -1501,21 +1504,12 @@ impl State {
         let s = w.size;
         let current = (s.width_logical, s.height_logical);
         let client_mode = configure.decoration_mode == DecorationMode::Client;
+        let bar_before = self.decor(id).map_or(0, caption::Decor::bar);
         self.configure_decor(id, client_mode, configure.state, configure.capabilities);
         // Sizes here are the content area's: the bar takes its height from the window's.
         let bar = self.decor(id).map_or(0, caption::Decor::bar);
         let Some(w) = self.win_mut(id) else {
             return;
-        };
-        let size = match configure.new_size {
-            (None, None) => None,
-            (width, height) => Some((
-                width.map_or(current.0, |v| v.get()),
-                height
-                    .map_or(current.1 + bar, |v| v.get())
-                    .saturating_sub(bar)
-                    .max(1),
-            )),
         };
         // Any tiled edge holds the size (`is_tiled` needs all four).
         let held = configure.is_maximized()
@@ -1525,6 +1519,13 @@ impl State {
             || configure.is_tiled_top()
             || configure.is_tiled_bottom();
         let resizing = configure.is_resizing();
+        let (width, height) = configure.new_size;
+        let size = sizing::content_size(
+            (width.map(|v| v.get()), height.map(|v| v.get())),
+            current,
+            (bar_before, bar),
+            held,
+        );
         let insists = !held && w.negotiation.forced(size, resizing);
         let chosen = w.chosen.configure(
             size,

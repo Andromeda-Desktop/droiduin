@@ -1,8 +1,8 @@
 [Desktop Entry]
 Type=Application
-Name=Droiduin Hub
+Name=Android apps
 GenericName=Android App Manager
-Comment=Manage Android apps and settings for Droiduin
+Comment=Install and manage Android apps
 Exec=droiduin-hub --install %f
 Icon=droiduin-hub
 Terminal=false
@@ -10,3 +10,4 @@ Categories=Settings;PackageManager;
 Keywords=Android;APK;APKM;XAPK;Apps;
 MimeType=application/vnd.android.package-archive;application/x-apkm;application/x-apks;application/x-xapk;
 StartupWMClass=droiduin-hub
+# Changed by the Andromeda project, 2026: see ANDROMEDA.md.

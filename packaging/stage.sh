@@ -1,4 +1,5 @@
 #!/bin/sh
+# Changed by the Andromeda project, 2026: see ANDROMEDA.md.
 # Adds the system files around a staged /usr/lib/droiduin (packaging/build.sh): the commands
 # in /usr/bin, Droiduin Hub's desktop entry, icon and MIME types, and the licenses.
 #   packaging/stage.sh <stage-dir>
@@ -18,7 +19,7 @@ ln -sf ../lib/droiduin/bin/droiduin-hub "$usr/bin/droiduin-hub"
 cp crates/hub/droiduin-hub.desktop "$usr/share/applications/droiduin-hub.desktop"
 cp assets/icon.svg "$usr/share/icons/hicolor/scalable/apps/droiduin-hub.svg"
 cp crates/hub/droiduin-mime.xml "$usr/share/mime/packages/droiduin.xml"
-cp LICENSE NOTICE README.md "$usr/share/doc/droiduin/"
+cp LICENSE NOTICE README.md ANDROMEDA.md "$usr/share/doc/droiduin/"
 cp -R docs "$usr/share/doc/droiduin/docs"
 # The licenses and notices of everything shipped that isn't Droiduin's own code.
 sh packaging/third-party.sh "$usr/share/doc/droiduin/THIRD-PARTY-NOTICES"

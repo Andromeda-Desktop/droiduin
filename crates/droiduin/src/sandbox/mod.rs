@@ -1,3 +1,4 @@
+// Changed by the Andromeda project, 2026: see ANDROMEDA.md.
 //! The app sandbox of `droiduin run`, on by default; an app with "Full access" (the hub's
 //! per-app switch, `full_access` in `permissions.toml`) only gets the Android paths.
 //!
@@ -454,6 +455,32 @@ pub(crate) fn shared_storage(
         .filter_map(|f| Some((f.name(), dirs.resolve(f, &permissions.folder(f))?)))
         .collect();
     (prefix.join("data/media/0"), folders)
+}
+
+/// Where the desktop's file chooser opens for `package`, which sees `permissions`, as
+/// [`shared_storage`] gives it: the user's own folders whether or not the app sees them (the
+/// user picks there, and the app gets the pick alone), and `Documents`, else the home
+/// directory, where nothing says more. Never the app's shared storage itself, which is a
+/// directory of the prefix the user has no files in.
+pub(crate) fn chooser_storage(permissions: &Permissions) -> (PathBuf, Vec<(&'static str, PathBuf)>) {
+    chooser_folders(&UserDirs::load(), permissions)
+}
+
+fn chooser_folders(
+    dirs: &UserDirs,
+    permissions: &Permissions,
+) -> (PathBuf, Vec<(&'static str, PathBuf)>) {
+    let host = |f: Folder| {
+        dirs.resolve(f, &permissions.folder(f))
+            .unwrap_or_else(|| dirs.default_folder(f))
+    };
+    let documents = host(Folder::Documents);
+    let start = match documents.is_dir() {
+        true => documents,
+        false => dirs.home().to_owned(),
+    };
+    let folders = Folder::ALL.into_iter().map(|f| (f.name(), host(f)));
+    (start, folders.collect())
 }
 
 /// Marks an attach request's path as read-only (a path is absolute, so never starts so).
@@ -1403,6 +1430,22 @@ mod tests {
         // Done once: nothing more to do.
         adopt_shared_storage(&cache, &media, "a.b").unwrap();
         fs::remove_dir_all(&dir).unwrap();
+    }
+
+    /// The user's own folders, whatever the app sees; never one of the prefix.
+    #[test]
+    fn the_chooser_opens_among_the_users_files() {
+        let home = std::env::temp_dir().join(format!("droiduin-home-{}", std::process::id()));
+        fs::create_dir_all(home.join("Papers")).unwrap();
+        let home = home.canonicalize().unwrap();
+        let dirs = UserDirs::parse(home.clone(), "XDG_DOCUMENTS_DIR=\"$HOME/Papers\"\n");
+        let (start, folders) = chooser_folders(&dirs, &Permissions::default());
+        assert_eq!(start, home.join("Papers"));
+        assert!(folders.contains(&("Documents", home.join("Papers"))));
+        assert!(folders.contains(&("Pictures", home.join("Pictures"))));
+        fs::remove_dir(home.join("Papers")).unwrap();
+        assert_eq!(chooser_folders(&dirs, &Permissions::default()).0, home);
+        fs::remove_dir_all(&home).unwrap();
     }
 
     #[test]

@@ -1,4 +1,5 @@
 #!/bin/sh
+# Changed by the Andromeda project, 2026: see ANDROMEDA.md.
 # Packages a staged Droiduin (packaging/build.sh, packaging/stage.sh) three ways:
 #   droiduin_<v>_amd64.deb (dpkg-deb), droiduin-<v>-<r>-x86_64.pkg.tar.zst (pacman's format,
 #   written directly: .PKGINFO, .BUILDINFO, .MTREE) and droiduin-<v>-x86_64-linux.tar.zst
@@ -55,7 +56,8 @@ size_b=$(du -sb "$stage/usr" | cut -f1)
 desc_short="Run Android apps on Linux as native Wayland apps"
 desc_long="Droiduin translates Android apps to Java bytecode when they are installed and
 runs them as ordinary desktop programs: their own windows, app menu entries and
-taskbar icons, with no Android system or virtual machine in between."
+taskbar icons, with no Android system or virtual machine in between.
+This is Andromeda's changed copy, not the official Droiduin by Allen Guarnes."
 
 with_marker() { # with_marker <tree> <kind>: a copy of the stage marked as installed by <kind>
     mkdir -p "$1"
@@ -71,10 +73,14 @@ mkdir -p "$deb/DEBIAN"
 {
     echo "Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/"
     echo "Upstream-Name: Droiduin"
-    echo "Source: https://github.com/allenguarnes/droiduin"
+    echo "Comment: Andromeda's changed copy of Droiduin by Allen Guarnes; the changes are listed in"
+    echo " /usr/share/doc/droiduin/ANDROMEDA.md"
+    echo "Source: https://github.com/Andromeda-Desktop/droiduin (changed copy)"
+    echo " https://github.com/allenguarnes/droiduin (original)"
     echo
     echo "Files: *"
     echo "Copyright: 2026 The Droiduin Authors"
+    echo " 2026 The Andromeda Desktop contributors (changes)"
     echo "License: Apache-2.0"
     echo " See /usr/share/doc/droiduin/LICENSE and NOTICE (Android Open Source Project parts)."
     echo
@@ -91,15 +97,15 @@ mkdir -p "$deb/DEBIAN"
 } > "$deb/usr/share/doc/droiduin/copyright"
 cat > "$deb/DEBIAN/control" <<EOF
 Package: droiduin
-Version: $v-$PKG_RELEASE
+Version: $v+andromeda$ANDROMEDA_RELEASE-$PKG_RELEASE
 Architecture: amd64
-Maintainer: Droiduin <https://github.com/allenguarnes/droiduin/issues>
+Maintainer: Andromeda Desktop <https://github.com/Andromeda-Desktop/droiduin/issues>
 Installed-Size: $size_kb
 Depends: $deb_req
 Recommends: $deb_rec
 Section: utils
 Priority: optional
-Homepage: https://github.com/allenguarnes/droiduin
+Homepage: https://github.com/Andromeda-Desktop/droiduin
 Description: $desc_short
 $(echo "$desc_long" | sed 's/^/ /')
 EOF
@@ -149,9 +155,9 @@ now=$(date +%s)
     echo "pkgbase = droiduin"
     echo "pkgver = $v-$PKG_RELEASE"
     echo "pkgdesc = $desc_short"
-    echo "url = https://github.com/allenguarnes/droiduin"
+    echo "url = https://github.com/Andromeda-Desktop/droiduin"
     echo "builddate = $now"
-    echo "packager = Droiduin release build"
+    echo "packager = Andromeda Desktop"
     echo "size = $(du -sb "$arch/usr" | cut -f1)"
     echo "arch = x86_64"
     echo "license = Apache-2.0"
@@ -166,7 +172,7 @@ now=$(date +%s)
     echo "pkgver = $v-$PKG_RELEASE"
     echo "pkgarch = x86_64"
     echo "builddate = $now"
-    echo "packager = Droiduin release build"
+    echo "packager = Andromeda Desktop"
     echo "builddir = /build"
     echo "startdir = /build"
     echo "buildenv = !distcc"

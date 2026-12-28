@@ -1,3 +1,4 @@
+// Changed by the Andromeda project, 2026: see ANDROMEDA.md.
 package android.provider;
 
 /**
@@ -551,6 +552,7 @@ public final class Settings {
      * to Global, still read through their old namespace.
      */
     static String stringOf(int ns, String name) {
+        final int asked = ns;
         // ponytail: any key missing in System falls back to Secure, then Global (not only the
         // moved ones); add AOSP's MOVED_TO_* sets if a real key collides.
         String v = droiduin.settings.SystemSettings.get(ns, name);
@@ -574,7 +576,44 @@ public final class Settings {
                 v = ime;
             }
         }
-        return v;
+        return v != null ? v : initial(asked, name);
+    }
+
+    /**
+     * What a new device's settings already hold (AOSP SettingsProvider's DatabaseHelper and its
+     * res/values/defaults.xml, as they are once setup is over), so apps read these without a
+     * default of their own; null for any other key.
+     */
+    private static String initial(int ns, String name) {
+        if (name == null) {
+            return null;
+        }
+        return switch (ns) {
+            case droiduin.settings.SystemSettings.SYSTEM -> switch (name) {
+                case System.SCREEN_BRIGHTNESS -> "102";
+                case System.SCREEN_OFF_TIMEOUT -> "60000";
+                case System.DIM_SCREEN, System.DTMF_TONE_WHEN_DIALING,
+                        System.HAPTIC_FEEDBACK_ENABLED, System.SOUND_EFFECTS_ENABLED,
+                        "lockscreen_sounds_enabled", "notification_light_pulse" -> "1";
+                case System.ACCELEROMETER_ROTATION, System.DTMF_TONE_TYPE_WHEN_DIALING,
+                        System.SCREEN_BRIGHTNESS_MODE, System.USER_ROTATION,
+                        System.VIBRATE_WHEN_RINGING, "hearing_aid", "pointer_speed",
+                        "tty_mode" -> "0";
+                default -> null;
+            };
+            case droiduin.settings.SystemSettings.GLOBAL -> switch (name) {
+                case Global.AUTO_TIME, Global.AUTO_TIME_ZONE, Global.DEVICE_PROVISIONED -> "1";
+                case Global.ADB_ENABLED, Global.AIRPLANE_MODE_ON, Global.DATA_ROAMING,
+                        Global.STAY_ON_WHILE_PLUGGED_IN -> "0";
+                default -> null;
+            };
+            case droiduin.settings.SystemSettings.SECURE -> switch (name) {
+                case "long_press_timeout" -> "400";
+                case "user_setup_complete" -> "1";
+                default -> null;
+            };
+            default -> null;
+        };
     }
 
     static int intOf(int ns, String name, int def) {

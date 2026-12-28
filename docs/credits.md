@@ -1,4 +1,7 @@
+<!-- Changed by the Andromeda project, 2026: see ANDROMEDA.md. -->
 # Credits
+
+This is Andromeda's changed copy of Droiduin. The changes are by the Andromeda Desktop contributors ([ANDROMEDA.md](../ANDROMEDA.md)); everything else is as its author credits it here.
 
 Droiduin is created and maintained by [Allen Guarnes](https://github.com/allenguarnes). It stands on the work of many people and projects, listed here by how Droiduin uses them. Their licenses and required notices are in [NOTICE](../NOTICE) and, for everything the release packages contain, in the packages' `THIRD-PARTY-NOTICES` file (written by [`packaging/third-party.sh`](../packaging/third-party.sh)). The logo's mascot is modified from the Android robot, used under CC BY 3.0 (see the README's [License](../README.md#license) section).
 
@@ -13,7 +16,7 @@ Droiduin is created and maintained by [Allen Guarnes](https://github.com/allengu
 - **[Android Open Source Project](https://source.android.com):** the Android API Droiduin implements, the framework classes it ports, its system resources, its fonts (those its `fonts.xml` names: Roboto, Droid Sans Mono, the Noto fonts for serif, other scripts and emoji, and Cutive Mono, Coming Soon, Dancing Script, Carrois Gothic SC and Source Sans Pro), its hyphenation patterns (by the many authors of the TeX hyphenation patterns), and parts of the libraries AOSP carries: Apache HttpComponents' legacy HTTP client (The Apache Software Foundation), Bouncy Castle and the XmlPull API.
 - **[OpenJDK](https://openjdk.org):** the Java runtime every app runs on; the release packages bundle [Eclipse Temurin](https://adoptium.net)'s build, from the Eclipse Adoptium project.
 - **[Skia](https://skia.org)**, through [rust-skia](https://github.com/rust-skia/rust-skia): all drawing and text, with the libraries built into it: [HarfBuzz](https://harfbuzz.github.io), [ICU](https://icu.unicode.org), [libpng](http://www.libpng.org), [libjpeg-turbo](https://libjpeg-turbo.org), [libwebp](https://chromium.googlesource.com/webm/libwebp), [zlib](https://zlib.net), [Expat](https://libexpat.github.io), [Wuffs](https://github.com/google/wuffs) and [Vulkan Memory Allocator](https://github.com/GPUOpen-LibrariesAndSDKs/VulkanMemoryAllocator).
-- **[Unicode CLDR](https://cldr.unicode.org)** and ICU's data: locale data (list and relative-time patterns, number symbols, index characters) and time zone data.
+- **[ICU](https://icu.unicode.org)** (Unicode License v3) with the [Unicode CLDR](https://cldr.unicode.org)'s data, as Android ships it: Android's language, date, number and sorting functions. Added in Andromeda's copy.
 - **[SQLite](https://sqlite.org)** (public domain), through [libsqlite3-sys](https://github.com/rusqlite/rusqlite): Android's database API.
 - **[hayro](https://github.com/LaurenzV/hayro)** (Apache-2.0/MIT): PDF page rendering (Android's PdfRenderer).
 - **[GPUI](https://www.gpui.rs)**, [gpui-component](https://github.com/longbridge/gpui-component) and the [Lucide](https://lucide.dev) icons: Droiduin Hub's interface.
@@ -22,7 +25,7 @@ Droiduin is created and maintained by [Allen Guarnes](https://github.com/allengu
 - **[Material Color Utilities](https://github.com/material-foundation/material-color-utilities)** (Apache-2.0): the dynamic color palettes, ported.
 - **[misaki](https://github.com/hexgrad/misaki)** by hexgrad (Apache-2.0): English phoneme conventions and rules for the natural voices, ported.
 - **[Chromium Embedded Framework](https://bitbucket.org/chromiumembedded/cef)**'s C API headers, from which Droiduin's `WebView` bindings are generated.
-- **[Outfit](https://github.com/Outfitio/Outfit-Fonts)** by Rodrigo Fuenzalida and the Outfit Project Authors: the typeface of the Droiduin logo.
+- **[Outfit](https://github.com/Outfitio/Outfit-Fonts)** by Rodrigo Fuenzalida and the Outfit Project Authors: the typeface of the official Droiduin logo (not used in Andromeda's copy).
 - The many Rust crates listed in `Cargo.lock`, and every project named in [NOTICE](../NOTICE).
 
 ## Downloaded on request, not bundled

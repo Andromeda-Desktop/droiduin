@@ -1,3 +1,4 @@
+# Changed by the Andromeda project, 2026: see ANDROMEDA.md.
 # PKGBUILD for an AUR package droiduin-bin: Droiduin's release tarball repackaged for Arch
 # Linux (the release's own droiduin-<v>-<r>-x86_64.pkg.tar.zst is the same files). Not
 # published yet. Update pkgver and the checksum from the release's SHA256SUMS.
@@ -6,7 +7,7 @@ pkgver=0.4.3
 pkgrel=1
 pkgdesc="Run Android apps on Linux as native Wayland apps"
 arch=(x86_64)
-url="https://github.com/allenguarnes/droiduin"
+url="https://github.com/Andromeda-Desktop/droiduin"
 license=('Apache-2.0' 'GPL-2.0-only WITH Classpath-exception-2.0')
 depends=(glibc gcc-libs libpipewire wayland libxkbcommon fontconfig freetype2 libglvnd zlib)
 optdepends=('ffmpeg: audio and video codecs'

@@ -1,3 +1,4 @@
+// Changed by the Andromeda project, 2026: see ANDROMEDA.md.
 //! The Hub's own title bar (client-side decorations), drawn only while the compositor leaves
 //! the window's decorations to it. The window asks for server-side decorations; gpui reports
 //! `Decorations::Client` where the compositor has no xdg-decoration (GNOME's Mutter) or
@@ -22,7 +23,7 @@ use gpui::{Decorations, ParentElement as _, Styled as _, Window, div};
 use gpui_component::{ActiveTheme as _, StyledExt as _, TitleBar};
 
 /// The window title, which the bar shows too.
-pub(crate) const TITLE: &str = "Droiduin Hub";
+pub(crate) const TITLE: &str = "Android apps";
 
 /// Whether `DROIDUIN_CAPTION` lets the bar be drawn at all.
 static ALLOWED: LazyLock<bool> =
