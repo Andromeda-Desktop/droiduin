@@ -1,3 +1,4 @@
+// Changed by the Andromeda project, 2026: see ANDROMEDA.md.
 //! The Natural voices component: Kokoro's neural English voices for text-to-speech
 //! (`speech::engine::kokoro`). Download with progress and cancel, update when this hub installs
 //! a newer version (the old one is then removed: no rollback), check its files, remove; and
@@ -8,7 +9,7 @@
 //! Network and disk work runs on a thread; its progress comes back over a channel. Log lines
 //! start with `hub: components`.
 
-mod install;
+use parts::voices::install;
 
 use std::sync::{
     Arc,
@@ -30,13 +31,13 @@ use gpui_component::{
 use prefix::components::Component;
 use speech::engine::kokoro::{self, component::Progress};
 
-use self::install::State;
 use super::{
     ComponentsPage, Event,
     card::{ComponentCard, Credit, Status},
     megabytes,
 };
 use crate::prefs::Prefs;
+use install::State;
 
 /// The entry's key: `--page components:natural`.
 pub const KEY: &str = "natural";

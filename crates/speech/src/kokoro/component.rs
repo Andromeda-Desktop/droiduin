@@ -1,3 +1,4 @@
+// Changed by the Andromeda project, 2026: see ANDROMEDA.md.
 //! The Kokoro component: what to download (pinned URLs, sizes, SHA-256, licenses), and
 //! installing and verifying it, for the hub to call. It lives under the prefix like CEF's
 //! (`prefix::components`): one directory per version, `current` and `previous` pointers.

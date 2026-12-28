@@ -1,4 +1,5 @@
-//! The hub's HTTP client, for its components' downloads: TLS checked against the platform's
+// Changed by the Andromeda project, 2026: see ANDROMEDA.md.
+//! The HTTP client of the parts' downloads (and of the hub's block lists): TLS checked against the platform's
 //! roots, a connect timeout, no overall timeout (large downloads on slow links); and copying
 //! a download to its file with its size and SHA-256 checked as it arrives ([`copy_checked`]).
 
@@ -123,7 +124,7 @@ pub fn hex(bytes: &[u8]) -> String {
 
 /// Serves `files` (path, body) over HTTP on 127.0.0.1 until the test process ends; returns
 /// the base URL. Paths match as requested, with `%2B` read as `+`.
-#[cfg(test)]
+#[cfg(any(test, feature = "test-server"))]
 pub fn serve(files: Vec<(String, Vec<u8>)>) -> String {
     use std::{
         io::{BufRead as _, BufReader, Write as _},

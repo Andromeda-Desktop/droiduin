@@ -1,3 +1,4 @@
+// Changed by the Andromeda project, 2026: see ANDROMEDA.md.
 //! `droiduin.display.Bridge` natives: the Wayland [`Display`] on the main Looper thread.
 //!
 //! `nConnect` opens the display and registers its fd in the Looper's epoll
@@ -712,7 +713,7 @@ extern "system" fn create_window(
     let policy = live_settings::with(|s| Policy {
         mode: s.permissions.window(&package),
         own: s.permissions.own_window(&package).is_some(),
-        defaults: s.permissions.window_defaults,
+        defaults: s.permissions.window_defaults_for(&package),
         // A dialog's window is the dialog's size.
         keys: s
             .permissions

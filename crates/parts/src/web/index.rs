@@ -1,3 +1,4 @@
+// Changed by the Andromeda project, 2026: see ANDROMEDA.md.
 //! CEF's build index (`https://cef-builds.spotifycdn.com/index.json`, or `DROIDUIN_CEF_INDEX`):
 //! per platform, a list of versions with their channel and files (name, type, `sha1`, size).
 //! We want the newest `stable` Linux x86_64 `minimal` distribution whose CEF major supports

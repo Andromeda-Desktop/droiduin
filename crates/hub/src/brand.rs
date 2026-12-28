@@ -45,9 +45,7 @@ pub fn logo(logo: Logo, logical: Size<Pixels>, window: &Window, cx: &App) -> Img
     let image = CACHE.with_borrow_mut(|cache| {
         cache
             .entry((logo, dark, w, h))
-            .or_insert_with(|| {
-                rasterize(cx, ICON, size(DevicePixels(w), DevicePixels(h)))
-            })
+            .or_insert_with(|| rasterize(cx, ICON, size(DevicePixels(w), DevicePixels(h))))
             .clone()
     });
     img(ImageSource::Render(image))

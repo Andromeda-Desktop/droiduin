@@ -1,11 +1,14 @@
+// Changed by the Andromeda project, 2026: see ANDROMEDA.md.
 //! Text-to-speech for Droiduin. The client side of `droiduin-speech`, the prefix's shared
-//! helper: its protocol ([`protocol`]) and how to reach it ([`connect`]); and its engines
-//! ([`engine`], with the `engines` feature), including what the hub needs to install Kokoro's
-//! component. The helper's queues and server are the `droiduin-speech` binary of this crate.
+//! helper: its protocol ([`protocol`]) and how to reach it ([`connect`]); its engines
+//! ([`engine`], with the `engines` feature); and Kokoro's component, for whoever installs it
+//! ([`kokoro`], with the `voice-files` feature). The helper's queues and server are the `droiduin-speech` binary of this crate.
 
 pub mod connect;
 #[cfg(feature = "engines")]
 pub mod engine;
+#[cfg(feature = "voice-files")]
+pub mod kokoro;
 pub mod protocol;
 
 /// Whether diagnostic lines are on (`DROIDUIN_VERBOSE=1`, which the helper inherits from the

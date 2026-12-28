@@ -1,3 +1,4 @@
+// Changed by the Andromeda project, 2026: see ANDROMEDA.md.
 //! Runtime permissions: `data/system/permissions.toml` under the prefix, next to the settings
 //! store, in the same TOML subset ([`crate::Store`]):
 //!
@@ -517,6 +518,9 @@ pub struct AppPermissions {
     /// The groups its manifest declares (recorded at install and launch), in [`Group`] order.
     pub declared: Vec<Group>,
     pub grants: BTreeMap<Group, Grant>,
+    /// The groups the user wants to be asked about, whatever [`Permissions::new_requests`]
+    /// answers for others.
+    pub ask: Vec<Group>,
     /// Runs without the sandbox.
     pub full_access: bool,
     /// May install other packages ("install unknown apps").
@@ -539,6 +543,8 @@ pub struct AppPermissions {
     pub night_mode: Option<NightMode>,
     /// How its window may be sized; `None` follows [`WindowDefaults::mode`].
     pub window: Option<SizeMode>,
+    /// Whether its window opens at its last size; `None` follows [`WindowDefaults::remember`].
+    pub window_remember: Option<bool>,
     /// Its own Display size, a factor on the output's density; `None` follows
     /// `droiduin.density_factor`.
     pub density_factor: Option<f32>,
@@ -820,6 +826,16 @@ impl Permissions {
         self.apps.get(package).and_then(|a| a.window)
     }
 
+    /// The window defaults as they are for `package`: with its own answer to whether its last
+    /// size is remembered.
+    pub fn window_defaults_for(&self, package: &str) -> WindowDefaults {
+        let own = self.apps.get(package).and_then(|a| a.window_remember);
+        WindowDefaults {
+            remember: own.unwrap_or(self.window_defaults.remember),
+            ..self.window_defaults
+        }
+    }
+
     /// Makes every app use the default size mode (the Windows page's reset; see
     /// [`forget_window_sizes`] for the sizes they remember).
     pub fn reset_windows(&mut self) {
@@ -872,6 +888,25 @@ impl Permissions {
             Mapping::Default => self.folders.remove(&folder),
             m => self.folders.insert(folder, m),
         };
+    }
+
+    /// What a request of `package` for `group` that has no answer yet gets: the default for
+    /// new requests, or asking where the user wants that for this app.
+    pub fn new_requests_for(&self, package: &str, group: Group) -> NewRequests {
+        match self.apps.get(package) {
+            Some(app) if app.ask.contains(&group) => NewRequests::Ask,
+            _ => self.new_requests,
+        }
+    }
+
+    /// Forgets `package`'s answer for `group`, and asks at the next request.
+    pub fn ask_again(&mut self, package: &str, group: Group) {
+        let app = self.apps.entry(package.to_owned()).or_default();
+        app.grants.remove(&group);
+        if !app.ask.contains(&group) {
+            app.ask.push(group);
+            app.ask.sort();
+        }
     }
 
     /// Sets (or with `None`, forgets) the answer of `package` for `group`.
@@ -966,6 +1001,11 @@ impl Permissions {
                             .into_iter()
                             .filter(|g| value.split_whitespace().any(|k| k == g.key()))
                             .collect();
+                    } else if key == "ask" {
+                        app.ask = Group::ALL
+                            .into_iter()
+                            .filter(|g| value.split_whitespace().any(|k| k == g.key()))
+                            .collect();
                     } else if key == "full_access" {
                         app.full_access = value == "true";
                     } else if key == "install_packages" {
@@ -980,6 +1020,8 @@ impl Permissions {
                         app.night_mode = NightMode::from_key(&value);
                     } else if key == "window" {
                         app.window = SizeMode::from_key(&value);
+                    } else if key == "window_remember" {
+                        app.window_remember = Some(value != "false");
                     } else if key == "density_factor" {
                         app.density_factor = crate::window::density_factor(&value);
                     } else if key == "render_scale" {
@@ -1151,6 +1193,7 @@ impl Permissions {
         for (package, app) in &self.apps {
             if app.declared.is_empty()
                 && app.grants.is_empty()
+                && app.ask.is_empty()
                 && !app.full_access
                 && !app.install_packages
                 && app.background.is_none()
@@ -1161,6 +1204,7 @@ impl Permissions {
                 && app.locale_config.is_none()
                 && app.night_mode.is_none()
                 && app.window.is_none()
+                && app.window_remember.is_none()
                 && app.density_factor.is_none()
                 && app.render_scale.is_none()
                 && !app.touch_input
@@ -1189,6 +1233,10 @@ impl Permissions {
             for (group, grant) in &app.grants {
                 let _ = writeln!(out, "{} = \"{}\"", group.key(), grant.key());
             }
+            if !app.ask.is_empty() {
+                let keys: Vec<_> = app.ask.iter().map(|g| g.key()).collect();
+                let _ = writeln!(out, "ask = \"{}\"", keys.join(" "));
+            }
             if app.full_access {
                 out.push_str("full_access = \"true\"\n");
             }
@@ -1215,6 +1263,9 @@ impl Permissions {
             }
             if let Some(mode) = app.window {
                 let _ = writeln!(out, "window = \"{}\"", mode.key());
+            }
+            if let Some(on) = app.window_remember {
+                let _ = writeln!(out, "window_remember = \"{on}\"");
             }
             if let Some(f) = app.density_factor {
                 let _ = writeln!(out, "density_factor = \"{f}\"");
@@ -1398,6 +1449,7 @@ pub fn reset_app(permissions: &Path, package: &str) -> io::Result<()> {
     update(permissions, |p| {
         if let Some(app) = p.apps.get_mut(package) {
             app.grants.clear();
+            app.ask.clear();
             app.documents.clear();
             app.locale_config = None;
         }

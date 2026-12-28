@@ -1056,9 +1056,10 @@ impl Host {
                 let mut refused = None;
                 settings::update_permissions(&permissions, |p| {
                     let current = p.grant(&self.package, group);
+                    let default = p.new_requests_for(&self.package, group);
                     if !group.choices().contains(&answer) && answer != Grant::DenyFixed {
                         refused = Some("not an answer for this group");
-                    } else if !may_store(group, current, answer, p.new_requests, target_sdk) {
+                    } else if !may_store(group, current, answer, default, target_sdk) {
                         refused = Some("that answer comes from the user");
                     } else {
                         p.set_grant(&self.package, group, Some(answer));
