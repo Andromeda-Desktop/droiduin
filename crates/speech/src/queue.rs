@@ -1,3 +1,4 @@
+// Changed by the Andromeda project, 2026: see ANDROMEDA.md.
 //! One engine's utterance queue and the thread that speaks it, as an Android engine service
 //! queues: one utterance at a time, in arrival order across all clients, with a client's
 //! `flush` and `stop` touching only that client's utterances (protocol semantics in
@@ -182,33 +183,23 @@ impl Queue {
     }
 
     fn push(&self, client: &Client, id: u32, kind: Kind, flush: bool) {
-        let dropped = {
-            let mut state = self.shared.state.lock().unwrap();
-            if state.closed {
-                drop(state);
-                // Android's TextToSpeech.ERROR_SERVICE: the engine went away.
-                (client.out)(Event::Failed { id, code: -4 });
-                return;
-            }
-            let dropped = if flush {
-                self.shared.flush(&mut state, client.id)
-            } else {
-                Vec::new()
-            };
-            state.items.push_back(Item {
-                client: client.clone(),
-                id,
-                kind,
-            });
-            self.shared.changed.notify_all();
-            dropped
-        };
-        for item in dropped {
-            (item.client.out)(Event::Stopped {
-                id: item.id,
-                started: false,
-            });
+        if flush {
+            // Before the new one is queued: a client hears of the dropped ones before it starts.
+            self.stop(client.id);
         }
+        let mut state = self.shared.state.lock().unwrap();
+        if state.closed {
+            drop(state);
+            // Android's TextToSpeech.ERROR_SERVICE: the engine went away.
+            (client.out)(Event::Failed { id, code: -4 });
+            return;
+        }
+        state.items.push_back(Item {
+            client: client.clone(),
+            id,
+            kind,
+        });
+        self.shared.changed.notify_all();
     }
 }
 

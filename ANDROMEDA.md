@@ -21,6 +21,7 @@ This repository is a changed copy of [Droiduin](https://github.com/allenguarnes/
 | Another program's settings page can show and change every choice | Andromeda's Settings has the page for Android apps | `crates/droiduin/src/settings_cmd.rs`, [docs/settings-page.md](docs/settings-page.md) |
 | The extra parts are added without the Hub's window | The same page adds them; the Hub uses the same code | `crates/parts` (moved out of `crates/hub`), `crates/droiduin/src/component.rs` |
 | An app can keep its own window size choice, and be asked again | The page has both for one app | `crates/settings/src/permissions.rs` |
+| Speech that replaces older speech is reported in order | An app could hear that the new one started before the old ones stopped | `crates/speech/src/queue.rs` |
 | `aapt2` comes from Google's Maven repository (Apache-2.0) | No Android SDK license to accept for a build | `packaging/deps.sh` |
 | Our own icon and names on the app menu entry, window and packages | Droiduin's name and logo stay the original's | `assets/`, `crates/hub`, `packaging/` |
 
