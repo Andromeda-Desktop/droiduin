@@ -1,0 +1,21 @@
+"area: framework":
+  - changed-files:
+      - any-glob-to-any-file: "framework/**"
+"area: runtime":
+  - changed-files:
+      - any-glob-to-any-file: "crates/!(hub)/**"
+"area: hub":
+  - changed-files:
+      - any-glob-to-any-file: ["crates/hub/**", "tests/hub/**"]
+"area: translation":
+  - changed-files:
+      - any-glob-to-any-file: "bridge/**"
+"area: packaging":
+  - changed-files:
+      - any-glob-to-any-file: ["packaging/**", ".github/**", "install.sh"]
+"area: tests":
+  - changed-files:
+      - any-glob-to-any-file: "tests/**"
+documentation:
+  - changed-files:
+      - any-glob-to-any-file: ["docs/**", "*.md"]

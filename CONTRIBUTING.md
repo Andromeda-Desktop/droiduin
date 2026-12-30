@@ -1,3 +1,4 @@
+<!-- Changed by the Andromeda project, 2026: see ANDROMEDA.md. -->
 # Contributing to Droiduin
 
 This guide is for developers who want to change Droiduin. For what Droiduin is, see the [README](README.md). For a plain build and install, see [docs/building.md](docs/building.md).
@@ -322,9 +323,11 @@ Apps run sandboxed in tests too. A path an app reads or writes outside the prefi
 
 ## Submitting changes
 
+- To take an issue, comment `/assign` on it; `/unassign` gives it back. A pull request that says `Closes #123` assigns that issue to you too.
 - Use [Conventional Commits](https://www.conventionalcommits.org) (`feat(view): ...`, `fix(dex2class): ...`, `perf(display): ...`).
 - Keep a change to one concern. Mention new AOSP-derived files so they can be added to `NOTICE`.
 - Run the tests your change touches. Run `tests/gate.sh` before a change is merged, with `--corpus` for parser, type-inference or code-generation changes.
+- `main` changes only through a pull request. GitHub runs formatting, lint, the Rust tests, the framework build and the license check on it (`.github/workflows/ci.yml`); the end-to-end scripts of the gate run only on your machine.
 - For hot-path changes, include before and after timings from a release build.
 - By contributing, you agree that your contributions are licensed under the [Apache License 2.0](LICENSE).
 
