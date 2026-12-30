@@ -1,3 +1,4 @@
+// Changed by the Andromeda project, 2026: see ANDROMEDA.md.
 //! The app's active `MediaSession` as a desktop MPRIS player: the bus name
 //! `org.mpris.MediaPlayer2.droiduin_<package>` with `org.mpris.MediaPlayer2` and
 //! `org.mpris.MediaPlayer2.Player` at `/org/mpris/MediaPlayer2`, so shell media widgets and

@@ -1,3 +1,4 @@
+// Changed by the Andromeda project, 2026: see ANDROMEDA.md.
 //! Pinned shortcuts ("Add to home screen": `ShortcutManager.requestPinShortcut`, the legacy
 //! `INSTALL_SHORTCUT` broadcast). Each one the user accepted is an entry of its own in the app
 //! menu, `droiduin-<pkg>.shortcut.<action id>.desktop` in `$XDG_DATA_HOME/applications/`,
