@@ -1,0 +1,107 @@
+# The part of tests/gate.sh that a runner without a GPU or test apps can run. The end-to-end scripts still run by hand.
+# `ci` is the one check the ruleset of main requires: it fails when any job here did not pass.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-24.04
+    container:
+      image: docker.io/library/ubuntu:24.04
+      options: ${{ matrix.options }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: clippy
+            run: cargo fmt --all --check && cargo clippy --locked --all-targets -- -D warnings
+          - name: tests
+            # The sandbox tests make namespaces and mounts, which Docker refuses otherwise; --init reaps the programs
+            # that a test waits to see gone.
+            options: --privileged --init
+            # Not as root: root can open files that the tests expect to be refused.
+            run: |
+              apt-get install -y -q --no-install-recommends lld
+              # Ubuntu's kernel keeps user namespaces from ordinary users by default.
+              echo 0 > /proc/sys/kernel/apparmor_restrict_unprivileged_userns
+              # The checkout is in the user's home, as on a developer's machine: the sandbox hides the home.
+              home=$(dirname "$GITHUB_WORKSPACE")
+              useradd -d "$home" tester
+              chown -R tester "$home" "$CARGO_HOME"
+              runuser -u tester -- env "HOME=$home" "PATH=$PATH" cargo test --locked --no-fail-fast
+          - name: hub
+            run: cargo clippy --locked -p hub --all-targets -- -D warnings && cargo test --locked -p hub
+          - name: framework
+            run: sh framework/build.sh && sh framework/res/build.sh
+    env:
+      CARGO_HOME: /opt/droiduin-build/cargo
+      RUSTUP_HOME: /opt/droiduin-build/rustup
+      JAVA_HOME: /opt/droiduin-build/jdk
+      AAPT2: /opt/droiduin-build/aapt2/aapt2
+      CARGO_INCREMENTAL: "0"
+      CARGO_PROFILE_DEV_DEBUG: "0"
+    steps:
+      - name: Tools of the steps below
+        run: |
+          apt-get update -q
+          DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends ca-certificates git
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Cache downloads
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            /var/cache/droiduin-pkg
+            target/aosp
+          key: ci-downloads-${{ matrix.name }}-${{ hashFiles('packaging/versions.sh', 'framework/build.sh') }}
+          restore-keys: ci-downloads-${{ matrix.name }}-
+      - name: Build dependencies
+        run: |
+          sh packaging/deps.sh
+          echo "$JAVA_HOME/bin" >> "$GITHUB_PATH"
+          echo "$CARGO_HOME/bin" >> "$GITHUB_PATH"
+          "$CARGO_HOME/bin/rustup" component add rustfmt clippy
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          key: ${{ matrix.name }}
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - name: ${{ matrix.name }}
+        run: ${{ matrix.run }}
+
+  licenses:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: taiki-e/install-action@fe39cc19c8f6b1bc171c48a13a5da942d7cdecbd # v2.91.13
+        with:
+          tool: cargo-deny
+      - run: cargo deny check licenses
+
+  ci:
+    if: always()
+    needs: [build, licenses]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Every job passed
+        env:
+          FAILED: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped') }}
+        run: test "$FAILED" = false
