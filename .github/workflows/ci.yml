@@ -28,7 +28,12 @@ jobs:
           - name: clippy
             run: cargo fmt --all --check && cargo clippy --locked --all-targets -- -D warnings
           - name: tests
-            run: cargo test --locked
+            # Not as root: root can open files that the tests expect to be refused.
+            run: |
+              apt-get install -y -q --no-install-recommends lld
+              useradd -m tester
+              chown -R tester "$GITHUB_WORKSPACE" "$CARGO_HOME"
+              runuser -u tester -- env HOME=/home/tester "PATH=$PATH" cargo test --locked --no-fail-fast
           - name: hub
             run: cargo clippy --locked -p hub --all-targets -- -D warnings && cargo test --locked -p hub
           - name: framework
