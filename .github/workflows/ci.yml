@@ -38,9 +38,11 @@ jobs:
               apt-get install -y -q --no-install-recommends lld
               # Ubuntu's kernel keeps user namespaces from ordinary users by default.
               echo 0 > /proc/sys/kernel/apparmor_restrict_unprivileged_userns
-              useradd -m tester
-              chown -R tester "$GITHUB_WORKSPACE" "$CARGO_HOME"
-              runuser -u tester -- env HOME=/home/tester "PATH=$PATH" cargo test --locked --no-fail-fast
+              # The checkout is in the user's home, as on a developer's machine: the sandbox hides the home.
+              home=$(dirname "$GITHUB_WORKSPACE")
+              useradd -d "$home" tester
+              chown -R tester "$home" "$CARGO_HOME"
+              runuser -u tester -- env "HOME=$home" "PATH=$PATH" cargo test --locked --no-fail-fast
           - name: hub
             run: cargo clippy --locked -p hub --all-targets -- -D warnings && cargo test --locked -p hub
           - name: framework
