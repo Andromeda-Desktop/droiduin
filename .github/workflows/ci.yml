@@ -19,7 +19,9 @@ jobs:
   build:
     name: ${{ matrix.name }}
     runs-on: ubuntu-24.04
-    container: docker.io/library/ubuntu:24.04
+    container:
+      image: docker.io/library/ubuntu:24.04
+      options: ${{ matrix.options }}
     timeout-minutes: 90
     strategy:
       fail-fast: false
@@ -28,9 +30,14 @@ jobs:
           - name: clippy
             run: cargo fmt --all --check && cargo clippy --locked --all-targets -- -D warnings
           - name: tests
+            # The sandbox tests make namespaces and mounts, which Docker refuses otherwise; --init reaps the programs
+            # that a test waits to see gone.
+            options: --privileged --init
             # Not as root: root can open files that the tests expect to be refused.
             run: |
               apt-get install -y -q --no-install-recommends lld
+              # Ubuntu's kernel keeps user namespaces from ordinary users by default.
+              echo 0 > /proc/sys/kernel/apparmor_restrict_unprivileged_userns
               useradd -m tester
               chown -R tester "$GITHUB_WORKSPACE" "$CARGO_HOME"
               runuser -u tester -- env HOME=/home/tester "PATH=$PATH" cargo test --locked --no-fail-fast
