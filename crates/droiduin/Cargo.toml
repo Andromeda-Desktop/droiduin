@@ -16,7 +16,7 @@ dex2class = { version = "0.4.3", path = "../dex2class" }
 flate2 = { version = "1.1", default-features = false, features = ["zlib-rs"] }
 hayro = { version = "0.9.0", default-features = false, features = ["embed-cmaps", "embed-fonts"] }
 hound = { version = "3.5.1", default-features = false }
-jni = "0.21"
+jni = "0.22"
 khronos-egl = { version = "6", default-features = false, features = ["1_5", "dynamic"] }
 lewton = { version = "0.10.2", default-features = false, features = ["ogg"] }
 libc = { version = "0.2", default-features = false }
