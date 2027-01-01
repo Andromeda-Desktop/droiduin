@@ -1,3 +1,4 @@
+// Changed by the Andromeda project, 2026: see ANDROMEDA.md.
 package droiduin.app;
 
 import android.content.ClipDescription;
@@ -427,8 +428,8 @@ final class MediaProvider extends ContentProvider {
             return albumArt(t.id, signal);
         }
         Row r = row(uri);
-        boolean image = ClipDescription.compareMimeTypes("image/*", mimeTypeFilter)
-                || mimeTypeFilter.equals("image/*");
+        // As Android's own: "*/*", what openInputStream and players ask for, is the file itself.
+        boolean image = mimeTypeFilter.regionMatches(true, 0, "image/", 0, 6);
         Point size = opts != null ? opts.getParcelable(ContentResolver.EXTRA_SIZE, Point.class)
                 : null;
         if (image && r.mediaType != MediaProbe.TYPE_IMAGE

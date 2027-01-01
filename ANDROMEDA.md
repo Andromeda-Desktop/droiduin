@@ -23,6 +23,7 @@ This repository is a changed copy of [Droiduin](https://github.com/allenguarnes/
 | The size menu says which sizes lock the window | Phone, Tablet and the others looked like a one-time resize | `crates/droiduin/src/display/caption/menu/size.rs` |
 | Apps install where the home folder is reached through a link | Every install failed there, as on Fedora's image-based systems | `crates/droiduin/src/pinned_shortcuts.rs`, `mpris.rs` |
 | An app can keep its own window size choice, and be asked again | The page has both for one app | `crates/settings/src/permissions.rs` |
+| A video or song opened from the phone's media list is the file itself | Apps got its small picture instead, so Next Player ended every video at once and Auxio found no songs | `framework/src/droiduin/app/MediaProvider.java` |
 | Speech that replaces older speech is reported in order | An app could hear that the new one started before the old ones stopped | `crates/speech/src/queue.rs` |
 | `aapt2` comes from Google's Maven repository (Apache-2.0) | No Android SDK license to accept for a build | `packaging/deps.sh` |
 | Our own icon and names on the app menu entry, window and packages | Droiduin's name and logo stay the original's | `assets/`, `crates/hub`, `packaging/` |
