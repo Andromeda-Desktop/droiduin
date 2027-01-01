@@ -1,3 +1,4 @@
+// Changed by the Andromeda project, 2026: see ANDROMEDA.md.
 //! The title bar's size menu: the app's size modes (Automatic, Resizable, the default mode,
 //! the user's sizes shown in the menu, the current size, their ratios), the Foldable preview
 //! (`fold`; with its Half-opened posture while on), Rotate and App info.
@@ -106,8 +107,10 @@ fn items(c: &Choices) -> Vec<Item> {
             }
             _ => None,
         };
-        if kind == PresetKind::Ratio && (!shown.is_empty() || mine.is_some()) {
-            items.push(Item::Heading("Locked ratio".into()));
+        match kind {
+            PresetKind::Size => items.push(Item::Heading("Locked size".into())),
+            PresetKind::Ratio if shown.is_empty() && mine.is_none() => {}
+            PresetKind::Ratio => items.push(Item::Heading("Locked ratio".into())),
         }
         for p in &shown {
             // A named ratio shows its value at the right; a size always does.
@@ -268,6 +271,7 @@ mod tests {
                 "Resizable",
                 "Use default (Automatic)",
                 "-",
+                "[Locked size]",
                 "Phone (450 × 800)",
                 "Tall phone (390 × 910)",
                 "Tablet (720 × 960)",
@@ -331,10 +335,11 @@ mod tests {
         };
         let menu = items(&c);
         assert_eq!(
-            labels(&menu)[2..12],
+            labels(&menu)[2..13],
             [
                 "Use default (Cinema)",
                 "-",
+                "[Locked size]",
                 "Tablet (720 × 960)",
                 "Keep this size (420 × 900)",
                 "[Locked ratio]",
