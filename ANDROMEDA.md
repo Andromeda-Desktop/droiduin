@@ -20,6 +20,7 @@ This repository is a changed copy of [Droiduin](https://github.com/allenguarnes/
 | How another window installs an app file, written down | Andromeda has one install window for every kind of file | [docs/install-window.md](docs/install-window.md) |
 | Another program's settings page can show and change every choice | Andromeda's Settings has the page for Android apps | `crates/droiduin/src/settings_cmd.rs`, [docs/settings-page.md](docs/settings-page.md) |
 | The extra parts are added without the Hub's window | The same page adds them; the Hub uses the same code | `crates/parts` (moved out of `crates/hub`), `crates/droiduin/src/component.rs` |
+| The size menu says which sizes lock the window | Phone, Tablet and the others looked like a one-time resize | `crates/droiduin/src/display/caption/menu/size.rs` |
 | Apps install where the home folder is reached through a link | Every install failed there, as on Fedora's image-based systems | `crates/droiduin/src/pinned_shortcuts.rs`, `mpris.rs` |
 | An app can keep its own window size choice, and be asked again | The page has both for one app | `crates/settings/src/permissions.rs` |
 | Speech that replaces older speech is reported in order | An app could hear that the new one started before the old ones stopped | `crates/speech/src/queue.rs` |
